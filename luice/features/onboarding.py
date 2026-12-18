@@ -28,7 +28,7 @@ def question(step: str, name: str = "") -> str:
 
 def start(app: "Lucie", t: "Turn") -> list[str]:
     app.store.update_session(t.key, {"mode": "onboarding", "step": 0, "answers": {}})
-    return [question("name")]
+    return [texts.WELCOME, question("name")]
 
 
 def resume(app: "Lucie", t: "Turn") -> list[str]:

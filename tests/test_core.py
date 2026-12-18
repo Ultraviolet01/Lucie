@@ -26,7 +26,11 @@ async def send(a, text, who="1"):
 class CoreTest(unittest.IsolatedAsyncioTestCase):
     async def test_onboarding_end_to_end(self):
         a, store, _ = app(EXTRACTED, "Ada is a data analyst.")
-        self.assertIn("What's your name", (await send(a, "hi"))[0])
+        first = await send(a, "hi")
+        self.assertTrue(first[0].startswith("Welcome!"))                     # the commands come first
+        for word in ("/find", "/startups", "/proposal 1", "/email 1", "/skills", "/cvtips", "/practice", "/reset"):
+            self.assertIn(word, first[0])
+        self.assertIn("What's your name", first[1])                          # then the introduction
         self.assertIn("Nice to meet you, Ada", (await send(a, "Ada"))[0])
         intro = await send(a, "I studied computer science, I know python and sql, I want remote data analyst work")
         self.assertIn("city and country", intro[0])
