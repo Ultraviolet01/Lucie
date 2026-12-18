@@ -5,7 +5,7 @@ import html
 import re
 
 LIMIT = 4096
-CHUNK = 3800  # leaves room: escaping makes text longer, so the limit is checked on the escaped text
+CHUNK = 4000  # leaves room: escaping makes text longer, so the limit is checked on the escaped text
 
 BOLD = re.compile(r"\*\*([^*\n]+)\*\*")
 
