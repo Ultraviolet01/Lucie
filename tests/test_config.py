@@ -1,0 +1,36 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from luice.config import Settings, read_env_file
+
+
+class ConfigTest(unittest.TestCase):
+    def test_providers_are_numbered_and_skip_missing_keys(self):
+        s = Settings.from_env({
+            "LLM_1_API_KEY": "k1", "LLM_1_BASE_URL": "https://a.example/v1/", "LLM_1_MODEL": "m1",
+            "LLM_2_BASE_URL": "https://b.example", "LLM_2_MODEL": "m2",  # no key: skipped
+            "LLM_3_API_KEY": "k3", "LLM_3_BASE_URL": "https://c.example", "LLM_3_MODEL": "m3",
+            "LLM_3_NAME": "third",
+        })
+        self.assertEqual([p.name for p in s.providers], ["provider-1", "third"])
+        self.assertEqual(s.providers[0].base_url, "https://a.example/v1")  # trailing slash removed
+
+    def test_provider_missing_model_is_an_error(self):
+        with self.assertRaises(ValueError):
+            Settings.from_env({"LLM_1_API_KEY": "k", "LLM_1_BASE_URL": "https://a.example"})
+
+    def test_defaults(self):
+        s = Settings.from_env({})
+        self.assertEqual((s.providers, s.db_path, s.timezone, s.llm_timeout), ((), "luice.db", "UTC", 45.0))
+
+    def test_env_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / ".env"
+            path.write_text('# note\nA=1\nB = "two words"\nbad line\nC=\'x\'\n')
+            self.assertEqual(read_env_file(path), {"A": "1", "B": "two words", "C": "x"})
+            self.assertEqual(read_env_file(Path(d) / "missing"), {})
+
+
+if __name__ == "__main__":
+    unittest.main()
