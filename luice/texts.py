@@ -67,7 +67,8 @@ NO_JOBS = "I couldn't find matching jobs right now. Try a more specific search, 
 NO_MORE = "No new matches since last time. Try \"find\" with a different search, like \"find remote design internship\"."
 SEARCHING = "Searching, one moment..."
 JOBS_FOOTER = ("Reply \"proposal 1\" for an application, \"email 1\" for a cold email to the company, "
-               "or \"applied 1\" once you've applied. \"find more\" shows new matches.")
+               "or \"applied 1\" once you've applied. \"find more\" shows new matches.\n\n"
+               "I can't verify these listings. Check each one before you apply, and never pay a fee to apply for a job.")
 NO_BOARD = "Job search isn't set up on my side yet."
 DAILY_ON = "Done. I'll send you new matches every day at {time} ({zone}). \"daily off\" stops them."
 DAILY_OFF = "Daily updates are off. \"daily 08:00\" turns them back on."
