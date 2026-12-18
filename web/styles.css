@@ -531,3 +531,12 @@ h4,h5{font-weight:600;color:var(--ink-2)}
   #how .float-saved{left:calc(100% - 515px)}
 }
 @media (min-width:821px) and (max-width:1020px){#how .float-saved{display:none}}
+
+/* Page text must slide under the nav, never show through it */
+.nav-wrap.scrolled .nav{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;position:relative;z-index:2}
+.nav-wrap::before{content:"";position:absolute;left:0;right:0;top:-12px;height:104px;background:linear-gradient(180deg,rgba(251,252,246,.96) 0%,rgba(251,252,246,.9) 45%,rgba(251,252,246,0) 100%);opacity:0;transition:opacity .25s;pointer-events:none;z-index:1}
+.nav-wrap.scrolled::before{opacity:1}
+.mobile-menu{position:relative;z-index:2}
+@media (max-width:820px){
+  .nav-wrap.scrolled .nav{padding:6px 6px 6px 16px;border:1px solid var(--line);border-radius:999px;margin:0 0 0}
+}
