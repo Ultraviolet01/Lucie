@@ -9,6 +9,7 @@ from .. import texts
 from ..jobs.model import Job
 from ..jobs.search import Pick, format_pick, search
 from ..profile import parse_place
+from . import checkins
 
 if TYPE_CHECKING:
     from ..core import Luice, Turn
@@ -39,6 +40,8 @@ def remember(app: "Luice", t: "Turn", picks, query: str = "") -> None:
         del shown[old]
     app.store.update_session(t.key, {"shown": shown, "seen": seen[-SEEN_KEPT:], "counter": counter,
                                      "last_batch": batch, "last_query": query})
+    checkins.note_jobs(app, t.key, [{"n": n, "id": shown[str(n)]["id"], "title": shown[str(n)]["title"][:60],
+                                     "company": shown[str(n)]["company"]} for n in batch])
 
 
 async def find_jobs(app: "Luice", t: "Turn", query: str = "", *, more: bool = False,
@@ -160,4 +163,6 @@ async def applied(app: "Luice", t: "Turn", arg: str) -> list[str]:
             done.append({"id": job.id, "title": job.title, "company": job.company, "url": job.url})
         out.append(texts.APPLIED_OK.format(title=job.title[:80], company=job.company))
     app.store.update_session(t.key, {"applied": done[-100:]})
+    if any(texts.APPLIED_OK.split("{")[0] in line for line in out):
+        checkins.clear(app, t.key, "jobs")
     return ["\n".join(out)]

@@ -10,13 +10,14 @@ from typing import Awaitable, Callable
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .core import Luice
+from .features import checkins
 
 log = logging.getLogger(__name__)
 GRACE_MINUTES = 120    # a digest missed by more than this (the bot was off) is skipped, not sent late
 PRUNE_EVERY = 6 * 3600
 SEND_ATTEMPTS = 3
 MAX_FAILED_ROUNDS = 3   # passes in one day that end in a failed delivery before giving up on that day
-RESTORED = ("shown", "seen", "counter")
+RESTORED = ("shown", "seen", "counter", "last_batch", "last_query", "followups", "asked", "last_checkin_date")
 
 
 class Undeliverable(Exception):
@@ -77,11 +78,31 @@ class Scheduler:
                 log.warning("daily digest failed: %s", type(e).__name__)
                 self._retry_later(key, day, before)
             await asyncio.sleep(self.pause)
+        sent += await self.checkins(now)
         if now - self._last_prune >= PRUNE_EVERY:
             self._last_prune = now
             removed = self.app.store.prune_messages(self.app.settings.message_retention_days, now)
             if removed:
                 log.info("removed %d old messages", removed)
+        return sent
+
+    async def checkins(self, now: float) -> int:
+        """Stand-alone check-ins: "did you apply?" and "how did it go?". Marked as asked only once delivered."""
+        sent = 0
+        for key, _ in self.app.store.sessions_with("followups"):
+            try:
+                due = checkins.prepare(self.app, key, now)
+                if not due:
+                    continue
+                channel, chat_id = key.split(":", 1)
+                await self.deliver(channel, chat_id, [due[0]])
+                checkins.confirm(self.app, key, now, *due)
+                sent += 1
+            except Undeliverable:
+                self.app.store.update_session(key, {"daily": None, "followups": None})
+            except Exception as e:
+                log.warning("check-in failed: %s", type(e).__name__)
+            await asyncio.sleep(self.pause)
         return sent
 
     async def deliver(self, channel: str, chat_id: str, replies: list[str]) -> None:

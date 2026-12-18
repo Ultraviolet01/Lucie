@@ -9,6 +9,7 @@ from .. import texts
 from ..jobs.model import is_web_link
 from ..rules import links_in
 from ..writing.cold_email import write_cold_email
+from . import checkins
 from .jobs import shown_job
 
 if TYPE_CHECKING:
@@ -33,6 +34,8 @@ async def proposal(app: "Luice", t: "Turn", arg: str) -> list[str]:
     else:
         return [texts.PROPOSAL_ASK]
     body = await app.writer.proposal(t.profile, text, url)
+    if number:
+        checkins.note_action(app, t.key, "proposal for", f"{job.title[:50]} at {job.company}", job.id)
     return [texts.PROPOSAL_TIPS_HEAD.format(title=title) + "\n\n" + body]
 
 
@@ -59,6 +62,7 @@ async def email(app: "Luice", t: "Turn", arg: str) -> list[str]:
     research = await app.researcher.read(site, job.url)
     result = await write_cold_email(app.writer, t.profile, job.company, research, opportunity_text(job),
                                     site_was_guessed=bool(site and not given), job_url=job.url)
+    checkins.note_action(app, t.key, "cold email to", job.company, job.id)
     return result.messages
 
 

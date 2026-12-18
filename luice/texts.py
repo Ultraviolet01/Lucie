@@ -122,3 +122,6 @@ DAILY_HEAD = "Good morning{name}! Here are today's new matches."
 UNAPPLIED_HEAD = "Jobs from your last search that you haven't marked as applied:"
 UNAPPLIED_TAIL = "(Send \"applied 1\" once you've applied. Their numbers still work for \"proposal\" and \"email\".)"
 NO_LAST = "I haven't shown you any jobs yet. Send \"find\" to see some."
+
+CHECKIN_SENT = "Well done! I've noted it. Send \"find\" for more jobs, or \"practice interview\" to get ready for replies."
+CHECKIN_NO = "No problem, there's no rush. Send \"find\" whenever you want fresh jobs, or \"proposal 1\" to write to one of them."

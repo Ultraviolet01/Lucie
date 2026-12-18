@@ -11,7 +11,7 @@ from . import commands, texts
 from .chat import ChatClient, ChatError
 from .config import Settings
 from .cv import CVError, read_cv
-from .features import account, files, jobs, onboarding, practice, talk, writing
+from .features import account, checkins, files, jobs, onboarding, practice, talk, writing
 from .jobs.sources import Board
 from .limits import RateLimiter
 from .research.pages import Researcher
@@ -77,6 +77,7 @@ class Luice:
             return [texts.EMPTY]
         async with self._locks.setdefault(key, asyncio.Lock()):
             self.store.ensure_user(key)
+            self.store.update_session(key, {"last_inbound_at": now})
             turn = Turn(key, channel, text, now, self.store.profile(key), self.store.session(key))
             try:
                 replies = await work(turn)
@@ -114,6 +115,8 @@ class Luice:
             return await self.commands[name](self, t, arg)
         if name:
             return [texts.MENU]
+        if (checked := checkins.answer(self, t)) is not None:
+            return checked
         if commands.asks_for_last_list(t.text):
             return await jobs.last(self, t, "")
         return await talk.talk(self, t)
@@ -138,11 +141,15 @@ class Luice:
             if session.get("mode") != "ready":
                 return []
             turn = Turn(key, key.split(":", 1)[0], "", self.clock(), profile, session)
+            question = checkins.prepare(self, key, turn.now, in_digest=True)  # before this search replaces the old list
             messages, picks = await jobs.find_jobs(self, turn, "", more=True)
             if not picks:
                 return []
             first = str(profile.get("name") or "").split(" ")[0]
             replies = [texts.DAILY_HEAD.format(name=f" {first}" if first else ""), *messages]
+            if question:
+                replies.append(question[0])
+                checkins.confirm(self, key, turn.now, *question)
             if self.store.exists(key):
                 for reply in replies:
                     self.store.add_message(key, "assistant", reply, turn.now)
