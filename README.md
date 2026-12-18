@@ -129,6 +129,10 @@ Lucie stores your profile, settings, the jobs it showed you and recent chat mess
 `MESSAGE_RETENTION_DAYS`, default 30). Messages, profile and CV text are sent to the language model services you
 configure. Secrets are never logged and never shown in settings output.
 
+## License
+
+MIT. See [LICENSE](LICENSE).
+
 ## Roadmap
 
 What exists today is Telegram only, in English, with SQLite on one Fly machine. This is what comes next, in order.
@@ -139,7 +143,7 @@ Nothing here is promised for a date.
 - [ ] Check that startup funding announcements are real and new: the startup named, the stage, the date
 - [ ] Test jobs and funding results against more real searches, and tune the ranking
 - [ ] Automatic dependency and secret scanning in CI
-- [ ] Add a licence, a repository description and Telegram screenshots to this page
+- [ ] Add a repository description and Telegram screenshots to this page
 
 **Then: reach more people**
 - [ ] WhatsApp, as a second channel next to Telegram (the core is already channel-independent)
