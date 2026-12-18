@@ -46,16 +46,27 @@ endpoint; list up to eight as `LLM_1_*` to `LLM_8_*` and Luice fails over to the
 The bot only makes outgoing connections, so it needs no public port. It must run as exactly one always-on
 machine, because the database is a file on that machine's volume.
 
+GitHub builds the Docker image on every push to `main` that changes the code (`.github/workflows/image.yml`) and
+publishes it to `ghcr.io/ultraviolet01/luice`. The image holds no secrets, so the package is public. Fly then runs
+that image, with no local build.
+
+First time only:
+
 ```bash
 fly apps create luice-bot                      # use your own free name, and put it in fly.toml
-fly volumes create luice_data --size 1 --region lhr
-fly secrets set TELEGRAM_BOT_TOKEN=... LLM_1_API_KEY=... LLM_1_BASE_URL=... LLM_1_MODEL=... LLM_1_NAME=main
-fly deploy --ha=false
-fly logs                                       # look for "Luice is running"
+fly volumes create luice_data --size 1 --region lhr --app luice-bot
+fly secrets set --app luice-bot TELEGRAM_BOT_TOKEN=... LLM_1_NAME=... LLM_1_API_KEY=... LLM_1_BASE_URL=... LLM_1_MODEL=...
 ```
 
-Add other settings from `.env.example` the same way (`fly secrets set NAME=value`). Back up the volume with
-`fly volumes snapshots list`. Never put keys in `fly.toml` or commit them.
+Every deploy (use the commit's tag to be sure Fly picks up the new image):
+
+```bash
+fly deploy --image ghcr.io/ultraviolet01/luice:<commit-sha> --ha=false --app luice-bot
+```
+
+Add more models as `LLM_2_*`, `LLM_3_*` and other settings from `.env.example` with `fly secrets set`. Keys go in
+secrets only, never in `fly.toml`. Back up the volume with `fly volumes snapshots list`. Model names change often:
+if the start-up log shows `AI check ... FAILED`, check the name against the provider's current model list.
 
 ## Tests
 
