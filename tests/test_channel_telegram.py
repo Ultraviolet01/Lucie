@@ -120,3 +120,26 @@ class TelegramTest(unittest.IsolatedAsyncioTestCase):
         a, _ = make([])
         application = tg.build(a, "123456:ABC-DEF")
         self.assertTrue(application.concurrent_updates)
+
+
+class SenderTest(unittest.IsolatedAsyncioTestCase):
+    async def test_sender_sends_and_reports_blocked_users(self):
+        from telegram.error import Forbidden
+        from luice.scheduler import Undeliverable
+
+        class FakeBot:
+            def __init__(self, fail=None):
+                self.sent, self.fail = [], fail
+
+            async def send_message(self, chat_id, text, **kw):
+                if self.fail:
+                    raise self.fail
+                self.sent.append((chat_id, text, kw.get("parse_mode")))
+
+        bot = FakeBot()
+        await tg.make_sender(bot)("telegram", "42", ["**Hi** there"])
+        self.assertEqual(bot.sent, [(42, "<b>Hi</b> there", "HTML")])
+        await tg.make_sender(bot)("whatsapp", "42", ["ignored"])
+        self.assertEqual(len(bot.sent), 1)
+        with self.assertRaises(Undeliverable):
+            await tg.make_sender(FakeBot(Forbidden("blocked")))("telegram", "42", ["x"])

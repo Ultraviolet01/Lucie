@@ -6,12 +6,13 @@ from typing import Any
 
 from telegram import ReplyKeyboardMarkup, Update
 from telegram.constants import ChatAction, ChatType, ParseMode
-from telegram.error import BadRequest, TelegramError
+from telegram.error import BadRequest, Forbidden, TelegramError
 from telegram.ext import Application, ContextTypes, MessageHandler, filters
 
 from .. import commands, texts
 from ..core import Luice
 from ..cv import MAX_BYTES
+from ..scheduler import Undeliverable
 from .format import split, to_html
 
 log = logging.getLogger(__name__)
@@ -79,3 +80,22 @@ def build(app: Luice, token: str) -> Application:
     application.add_handler(MessageHandler(filters.ALL & ~filters.StatusUpdate.ALL, on_other))
     application.add_error_handler(on_error)
     return application
+
+
+def make_sender(bot: Any):
+    """What the scheduler uses to message someone first. A person who blocked the bot is reported as unreachable."""
+    async def sender(channel: str, chat_id: str, replies: list[str]) -> None:
+        if channel != CHANNEL:
+            return
+        pieces = [(to_html(plain), plain) for reply in replies for plain in split(reply)]
+        for i, (html_text, plain) in enumerate(pieces):
+            markup = KEYBOARD if i == len(pieces) - 1 else None
+            try:
+                try:
+                    await bot.send_message(int(chat_id), html_text, parse_mode=ParseMode.HTML, reply_markup=markup,
+                                           disable_web_page_preview=True)
+                except BadRequest:
+                    await bot.send_message(int(chat_id), plain, reply_markup=markup, disable_web_page_preview=True)
+            except Forbidden:
+                raise Undeliverable() from None
+    return sender
