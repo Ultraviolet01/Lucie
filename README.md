@@ -95,6 +95,37 @@ fly volumes create luice_data --snapshot-id <snapshot-id> --region lhr --app lui
 
 This restore has not been rehearsed yet, so try it once on a spare volume before you rely on it.
 
+## Roadmap
+
+What exists today is Telegram only, in English, with SQLite on one Fly machine. This is what comes next, in order.
+Nothing here is promised for a date.
+
+**Next: make what exists more accurate and reliable**
+- [ ] Rehearse restoring a volume snapshot on a spare volume, and write down what worked
+- [ ] Check that startup funding announcements are real and new: the startup named, the stage, the date
+- [ ] Test jobs and funding results against more real searches, and tune the ranking
+- [ ] Automatic dependency and secret scanning in CI
+- [ ] Add a licence, a repository description and Telegram screenshots to this page
+
+**Then: reach more people**
+- [ ] WhatsApp, as a second channel next to Telegram (the core is already channel-independent)
+- [ ] More job boards and startup news sources, tuned by country
+- [ ] More languages. Only English is supported today, and Pidgin and Yorùbá are not validated
+
+**Later: understand people better**
+- [ ] Semantic job matching as an extra ranking signal, next to the current keyword matching
+- [ ] A structured CV score (relevance, achievements, readability, ATS)
+- [ ] OCR for scanned CVs and image-based documents
+- [ ] A tool registry for the AI agent, with argument checks, permissions and an audit log
+- [ ] One name everywhere: the code, image and Fly app still say `luice`
+
+**Done**
+- [x] Telegram, job search across many boards, proposals, cold emails with company research
+- [x] CV review, skills gap and CV tips, funded startups from the last 5 days
+- [x] Mock interviews with a score out of 10, daily matches, check-ins
+- [x] Future-dated, malformed-date and wrongly labelled (on-site/hybrid) listings handled
+- [x] Reset with a tappable confirmation, and documented snapshot restore
+
 ## Tests
 
 ```bash
