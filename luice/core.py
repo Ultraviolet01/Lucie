@@ -118,7 +118,9 @@ class Lucie:
             return onboarding.resume(self, t)
         if mode == "onboarding":
             return await onboarding.answer(self, t)
-        if name in ("start", "hi", "hello", "hey"):
+        if name == "start":
+            return [self.greeting(t), texts.command_list()]
+        if name in ("hi", "hello", "hey"):
             return [self.greeting(t)]
         if name in self.commands:
             return await self.commands[name](self, t, arg)

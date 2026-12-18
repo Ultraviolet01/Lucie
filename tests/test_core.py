@@ -42,6 +42,19 @@ class CoreTest(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(profile["remote_ok"])
         self.assertEqual(store.session("test:1")["mode"], "ready")
 
+    async def test_start_for_a_known_user_sends_greeting_then_command_list(self):
+        a, store, _ = app()
+        store.ensure_user("test:1")
+        store.update_profile("test:1", {"name": "Moshood Ade"})
+        store.update_session("test:1", {"mode": "ready"})
+        out = await send(a, "/start")
+        self.assertTrue(out[0].startswith("Hi Moshood!"))                    # what it always sent
+        self.assertIn("What can I help you with today?", out[0])
+        self.assertTrue(out[1].startswith("**Lucie commands**"))             # plus the command list
+        for line in ("/start — ", "/find — ", "/startups — ", "/proposal — ", "/email — ", "/help — "):
+            self.assertIn(line, out[1])
+        self.assertEqual(len(await send(a, "hello")), 1)                     # only /start adds the list
+
     async def test_commands_and_links_are_not_names(self):
         a, store, _ = app()
         await send(a, "hi")

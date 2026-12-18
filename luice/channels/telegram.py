@@ -73,25 +73,7 @@ def make_handlers(app: Lucie):
 
 
 # The list Telegram shows when someone types "/" or taps the menu button. Each one is understood by commands.parse.
-MENU = [
-    ("start", "Say hi and set up your profile"),
-    ("find", "Find jobs that match you"),
-    ("last", "Show the last list of jobs again"),
-    ("startups", "Startups that just announced funding, picked for you"),
-    ("skills", "Skills to learn to keep up in your field"),
-    ("cvtips", "How to make your CV stronger"),
-    ("profile", "See what Lucie knows about you"),
-    ("proposal", "Write a proposal for a job, e.g. /proposal 1"),
-    ("email", "Write a cold email, e.g. /email 1"),
-    ("portfolio", "Write a portfolio blurb"),
-    ("practice", "Practise an interview or client call"),
-    ("daily", "Get matches every day, e.g. /daily 08:00"),
-    ("applied", "Mark jobs you applied to"),
-    ("timezone", "Set your time zone"),
-    ("privacy", "See what Lucie keeps"),
-    ("help", "See everything Lucie can do"),
-    ("reset", "Delete everything Lucie knows about you"),
-]
+MENU = texts.COMMANDS
 
 
 async def publish_menu(application: Application) -> None:

@@ -68,6 +68,33 @@ MENU = (
     "- \"forget me\": delete everything I know about you"
 )
 
+COMMANDS = [
+    ("start", "Say hi and set up your profile"),
+    ("find", "Find jobs that match you"),
+    ("last", "Show the last list of jobs again"),
+    ("startups", "Startups that just announced funding, picked for you"),
+    ("skills", "Skills to learn to keep up in your field"),
+    ("cvtips", "How to make your CV stronger"),
+    ("profile", "See what Lucie knows about you"),
+    ("proposal", "Write a proposal for a job, e.g. /proposal 1"),
+    ("email", "Write a cold email, e.g. /email 1"),
+    ("portfolio", "Write a portfolio blurb"),
+    ("practice", "Practise an interview or client call"),
+    ("daily", "Get matches every day, e.g. /daily 08:00"),
+    ("applied", "Mark jobs you applied to"),
+    ("timezone", "Set your time zone"),
+    ("privacy", "See what Lucie keeps"),
+    ("help", "See everything Lucie can do"),
+    ("reset", "Delete everything Lucie knows about you"),
+]
+
+
+def command_list() -> str:
+    """The commands and what each does, one per line. Telegram turns each /command into a tap."""
+    lines = [f"/{name} — {text}" for name, text in COMMANDS]
+    return "**Lucie commands**\n" + "\n".join(lines)
+
+
 PRIVACY = (
     "Your privacy:\n"
     "- I keep your profile (name, background, skills, the work you want, location), your settings, the jobs I've "
