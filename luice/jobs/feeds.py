@@ -13,7 +13,7 @@ from typing import Any
 import httpx
 
 from .model import Job, strip_html
-from .sources import Source
+from .sources import Query, QuerySource, Source
 
 
 def salary_text(low: Any, high: Any, currency: Any = "", period: Any = "") -> str:
@@ -100,13 +100,18 @@ class WeWorkRemotely(Source):
         return jobs
 
 
-class MyJobMag(Source):
+class MyJobMag(QuerySource):
     """Nigerian jobs. Only worth asking for people who are in Nigeria."""
     name = "MyJobMag"
     ttl = 3600
-    country = "Nigeria"
 
-    async def fetch(self, http: httpx.AsyncClient) -> list[Job]:
+    def applies(self, query: Query) -> bool:
+        return query.country == "Nigeria"
+
+    def cache_key(self, query: Query) -> str:
+        return self.key  # the same feed for everyone it applies to
+
+    async def fetch_for(self, http: httpx.AsyncClient, query: Query) -> list[Job]:
         r = await http.get("https://www.myjobmag.com/jobsxml.xml")
         r.raise_for_status()
         jobs = []

@@ -10,10 +10,10 @@ from dataclasses import dataclass
 from typing import Any
 
 from ..chat import ChatClient, ChatError
-from ..profile import brief
+from ..profile import brief, parse_place
 from .matching import rank, search_terms
 from .model import Job, dedupe, is_recent
-from .sources import Board
+from .sources import Board, Query
 
 PICK_PROMPT = """You help a young job seeker choose opportunities. You get their profile and a numbered
 list of real job listings. Pick the best {n} for this person (fewer if few fit; none is fine). Never pick a
@@ -66,10 +66,13 @@ async def search(board: Board, chat: ChatClient, profile: dict[str, Any], query:
                  remote: bool | None = None, near: tuple[str, str] | None = None,
                  skip_ids: set[str] | None = None, max_age_days: int = 45) -> list[Pick]:
     """Jobs for this person. `skip_ids` are jobs they have already been shown."""
-    jobs = dedupe([j for j in await board.all_jobs() if is_recent(j, max_age_days)])
+    terms = search_terms(profile, query)
+    city, country = parse_place(str(profile.get("location") or ""))
+    found = await board.all_jobs(Query(tuple(terms), city, country))
+    jobs = dedupe([j for j in found if is_recent(j, max_age_days)])
     if skip_ids:
         jobs = [j for j in jobs if j.id not in skip_ids]
-    matches = rank(jobs, search_terms(profile, query), profile, query, remote=remote, near=near)
+    matches = rank(jobs, terms, profile, query, remote=remote, near=near)
     return await choose(chat, profile, matches, n, query)
 
 

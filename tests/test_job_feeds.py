@@ -3,13 +3,13 @@ import unittest
 import httpx
 
 from luice.jobs.feeds import Jobicy, MyJobMag, RemoteOK, WeWorkRemotely, parse_xml, salary_text
-from luice.jobs.sources import Board
+from luice.jobs.sources import Board, Query
 
 
-def run(source, handler):
+def run(source, handler, query=None):
     import asyncio
     board = Board([source], httpx.AsyncClient(transport=httpx.MockTransport(handler)))
-    return asyncio.run(board.all_jobs())
+    return asyncio.run(board.all_jobs(query))
 
 
 RSS = """<?xml version="1.0"?><rss><channel>
@@ -43,7 +43,8 @@ class FeedsTest(unittest.TestCase):
         self.assertEqual((jobs[1].company, jobs[1].title), ("", "No colon title"))
 
     def test_myjobmag_is_nigerian_and_splits_company(self):
-        j = run(MyJobMag(), lambda r: httpx.Response(200, content=JOBMAG))[0]
+        j = run(MyJobMag(), lambda r: httpx.Response(200, content=JOBMAG), Query(("data",), "Lagos", "Nigeria"))[0]
+        self.assertEqual(run(MyJobMag(), lambda r: httpx.Response(200, content=JOBMAG), Query(("data",), "Accra", "Ghana")), [])  # not for people elsewhere
         self.assertEqual((j.title, j.company, j.location, j.remote), ("Data Analyst", "Zenith Bank", "Nigeria", False))
 
     def test_xml_with_entities_is_refused(self):
