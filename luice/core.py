@@ -10,7 +10,7 @@ from typing import Any, Awaitable, Callable
 from . import commands, texts
 from .chat import ChatClient, ChatError
 from .config import Settings
-from .features import account, jobs, onboarding, practice, writing
+from .features import account, jobs, onboarding, practice, talk, writing
 from .jobs.sources import Board
 from .limits import RateLimiter
 from .research.pages import Researcher
@@ -47,7 +47,7 @@ class Luice:
             "reset": account.reset, "profile": account.profile,
             "find": jobs.find, "daily": jobs.daily, "timezone": jobs.timezone, "applied": jobs.applied,
             "proposal": writing.proposal, "email": writing.email, "portfolio": writing.portfolio,
-            "practice": practice.start, "end": practice.end,
+            "practice": practice.start, "update": talk.update, "end": practice.end,
         }
 
     # -- entry points --------------------------------------------------------------------
@@ -97,7 +97,9 @@ class Luice:
             return [self.greeting(t)]
         if name in self.commands:
             return await self.commands[name](self, t, arg)
-        return [texts.MENU] if name else ["I'm still learning to chat. Send \"help\" to see what I can do."]
+        if name:
+            return [texts.MENU]
+        return await talk.talk(self, t)
 
     def greeting(self, t: Turn) -> str:
         first = str(t.profile.get("name") or "").split(" ")[0]

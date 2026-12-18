@@ -54,7 +54,7 @@ def brief(profile: dict[str, Any]) -> str:
     """The profile as short lines of text, for putting in a prompt."""
     labels = {"roles": "wanted roles", "job_types": "kinds of work wanted", "remote_ok": "open to remote"}
     lines = []
-    for key in TEXT_FIELDS + LIST_FIELDS[:3] + FLAG_FIELDS:
+    for key in TEXT_FIELDS + LIST_FIELDS[:3] + ("remote_ok",):
         value = profile.get(key)
         if value in (None, "", []):
             continue

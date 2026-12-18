@@ -102,3 +102,9 @@ PRACTICE_START = "Practice mode: {kind}. Send \"end\" any time to stop and get a
 PRACTICE_BUSY = "You're in a practice session. Send \"end\" to finish it first, or just answer my question."
 PRACTICE_ENDED = "Practice ended. Send \"practice interview\" to go again, or \"find\" for jobs."
 PRACTICE_NOTHING = "Practice ended before any answers, so there's nothing to review. Send \"practice interview\" to try again."
+
+UPDATE_ASK = "Tell me what's new, like \"/update I also know React and finished an internship at Paystack\"."
+UPDATE_NOTHING = "I couldn't find anything new to save in that. Try saying it more directly, like \"/update I know Figma\"."
+UPDATE_DONE = "Saved. I'll use this from now on. Send \"profile redo\" to rewrite your profile with it."
+UPDATE_LIST = "Added to your profile: {fields}."
+CHAT_FALLBACK = "I'm not sure how to help with that. Send \"help\" to see everything I can do."
