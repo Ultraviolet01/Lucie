@@ -10,7 +10,7 @@ from typing import Any, Awaitable, Callable
 from . import commands, texts
 from .chat import ChatClient, ChatError
 from .config import Settings
-from .features import account, onboarding
+from .features import account, jobs, onboarding
 from .jobs.sources import Board
 from .limits import RateLimiter
 from .research.pages import Researcher
@@ -45,6 +45,7 @@ class Luice:
         self.commands: dict[str, Handler] = {
             "help": account.help_, "menu": account.help_, "privacy": account.privacy,
             "reset": account.reset, "profile": account.profile,
+            "find": jobs.find, "daily": jobs.daily, "timezone": jobs.timezone, "applied": jobs.applied,
         }
 
     # -- entry points --------------------------------------------------------------------
