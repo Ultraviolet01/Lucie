@@ -7,7 +7,7 @@ from .. import texts
 from ..chat import ChatError
 from ..profile import find_portfolio, merge
 from ..writing import prompts
-from . import onboarding, talk
+from . import onboarding, review, talk
 
 if TYPE_CHECKING:
     from ..core import Lucie, Turn
@@ -25,10 +25,12 @@ async def refresh(app: "Lucie", t: "Turn", text: str) -> list[str]:
             new = merge(new, {"portfolio": link}, allow_links=True)
     changed = [k for k in new if new[k] != t.profile.get(k)]
     if not changed:
-        return [texts.CV_NOTHING]
+        return [texts.CV_NOTHING, *await review.after_cv(app, t, text)]
     app.store.update_profile(t.key, {k: new[k] for k in changed})
     app.store.update_session(t.key, {"profile_text": None})
-    return [texts.CV_UPDATED.format(fields=", ".join(talk.LABELS.get(k, k) for k in changed))]
+    t.profile = app.store.profile(t.key)
+    return [texts.CV_UPDATED.format(fields=", ".join(talk.LABELS.get(k, k) for k in changed)),
+            *await review.after_cv(app, t, text)]
 
 
 async def receive(app: "Lucie", t: "Turn", text: str) -> list[str]:

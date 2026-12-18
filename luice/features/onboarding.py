@@ -113,4 +113,5 @@ async def take_cv(app: "Lucie", t: "Turn", text: str) -> list[str]:
         return [texts.ASK_PLACE]
     answers.update(intro=text[:6000], from_cv=True)
     app.store.update_session(t.key, {"step": 2, "answers": answers})
-    return [texts.CV_READ, question("place", answers["name"])]
+    from . import review
+    return [texts.CV_READ, *await review.after_cv(app, t, text), question("place", answers["name"])]
