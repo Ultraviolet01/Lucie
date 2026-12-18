@@ -44,3 +44,23 @@ class SecretsTest(unittest.TestCase):
         shown = repr(s)
         for secret in ("sk-secret", "123:tok", "jk"):
             self.assertNotIn(secret, shown)
+
+
+class LlmOrderTests(unittest.TestCase):
+    def _env(self, order):
+        env = {"LLM_1_API_KEY": "a", "LLM_1_NAME": "slow", "LLM_1_BASE_URL": "https://a/v1", "LLM_1_MODEL": "m",
+               "LLM_2_API_KEY": "b", "LLM_2_NAME": "fast", "LLM_2_BASE_URL": "https://b/v1", "LLM_2_MODEL": "m",
+               "LLM_3_API_KEY": "c", "LLM_3_NAME": "third", "LLM_3_BASE_URL": "https://c/v1", "LLM_3_MODEL": "m"}
+        if order is not None:
+            env["LLM_ORDER"] = order
+        return [p.name for p in Settings.from_env(env).providers]
+
+    def test_default_order_is_by_number(self):
+        self.assertEqual(self._env(None), ["slow", "fast", "third"])
+
+    def test_listed_providers_go_first_and_the_rest_follow(self):
+        self.assertEqual(self._env("2,1"), ["fast", "slow", "third"])
+        self.assertEqual(self._env("3"), ["third", "slow", "fast"])
+
+    def test_junk_and_repeats_are_ignored(self):
+        self.assertEqual(self._env("2, 2, x, 9, 0"), ["fast", "slow", "third"])

@@ -6,6 +6,7 @@ Nothing here talks to the network.
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Mapping
@@ -70,8 +71,12 @@ class Settings:
             return (env.get(name) or default).strip()
 
         # Providers are numbered: LLM_1_*, LLM_2_*, ... tried in that order. One without a key is skipped.
+        # LLM_ORDER (for example "2,1") puts the named ones first, so the fastest model can go first without
+        # moving any keys around. Numbers it leaves out follow in their normal order.
+        asked = [int(x) for x in re.findall(r"\d+", get("LLM_ORDER"))]
+        order = [n for n in dict.fromkeys(asked) if 1 <= n <= 8] + [n for n in range(1, 9) if n not in asked]
         providers = []
-        for n in range(1, 9):
+        for n in order:
             key = get(f"LLM_{n}_API_KEY")
             if not key:
                 continue
