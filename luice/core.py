@@ -10,7 +10,8 @@ from typing import Any, Awaitable, Callable
 from . import commands, texts
 from .chat import ChatClient, ChatError
 from .config import Settings
-from .features import account, jobs, onboarding, practice, talk, writing
+from .cv import CVError, read_cv
+from .features import account, files, jobs, onboarding, practice, talk, writing
 from .jobs.sources import Board
 from .limits import RateLimiter
 from .research.pages import Researcher
@@ -53,18 +54,32 @@ class Luice:
     # -- entry points --------------------------------------------------------------------
     async def handle(self, channel: str, chat_id: str, text: str) -> list[str]:
         """One message in, replies out. Messages from one person are handled one at a time."""
+        text = (text or "").strip()
+        return await self._turn(channel, chat_id, text, lambda t: self._route(t))
+
+    async def handle_file(self, channel: str, chat_id: str, filename: str, data: bytes) -> list[str]:
+        """A CV sent as a file. Its text is read once and never stored."""
+        async def go(t: Turn) -> list[str]:
+            try:
+                text = await asyncio.to_thread(read_cv, filename, data)
+            except CVError as e:
+                return [str(e)]
+            return await files.receive(self, t, text)
+        return await self._turn(channel, chat_id, texts.CV_STORED, go, empty_ok=True)
+
+    async def _turn(self, channel: str, chat_id: str, text: str, work: Callable[[Turn], Awaitable[list[str]]],
+                    empty_ok: bool = False) -> list[str]:
         key = f"{channel}:{chat_id}"
         now = self.clock()
         if not self.limiter.allow(key, now):
             return [texts.TOO_FAST]
-        text = (text or "").strip()
-        if not text:
+        if not text and not empty_ok:
             return [texts.EMPTY]
         async with self._locks.setdefault(key, asyncio.Lock()):
             self.store.ensure_user(key)
             turn = Turn(key, channel, text, now, self.store.profile(key), self.store.session(key))
             try:
-                replies = await self._route(turn)
+                replies = await work(turn)
             except ChatError:
                 log.warning("no model provider could answer")
                 replies = [texts.BUSY]

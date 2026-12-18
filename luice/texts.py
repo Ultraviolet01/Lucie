@@ -108,3 +108,10 @@ UPDATE_NOTHING = "I couldn't find anything new to save in that. Try saying it mo
 UPDATE_DONE = "Saved. I'll use this from now on. Send \"profile redo\" to rewrite your profile with it."
 UPDATE_LIST = "Added to your profile: {fields}."
 CHAT_FALLBACK = "I'm not sure how to help with that. Send \"help\" to see everything I can do."
+
+CV_READ = "Thanks, I've read your CV. I only keep the profile I build from it, never the file."
+CV_BUSY = "You're in a practice session. Send \"end\" first, then send your CV again."
+CV_UPDATED = "I've read your CV and updated your profile: {fields}. Send \"profile redo\" to rewrite your profile with it."
+CV_NOTHING = "I read your CV but found nothing new to add to your profile."
+CV_NOT_ENOUGH = "I need a few more lines to work with. Send your CV as a PDF or Word file, or paste its text."
+CV_STORED = "[a CV file was sent; its text was read and not kept]"

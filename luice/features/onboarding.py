@@ -71,15 +71,19 @@ async def extract(app: "Luice", answers: dict[str, str]) -> dict[str, Any]:
     """Structured facts from the introduction. Location and remote preference come from what the person
     typed, never from the model."""
     intro = answers.get("intro", "")
-    facts: dict[str, Any] = {"name": answers.get("name", ""), "background": intro[:300]}
+    from_cv = bool(answers.get("from_cv"))
+    facts: dict[str, Any] = {"name": answers.get("name", "")}
+    if not from_cv:  # a CV's first lines are a header, not a background
+        facts["background"] = intro[:300]
     try:
         data = await app.chat.complete_json([
             {"role": "system", "content": prompts.EXTRACT},
-            {"role": "user", "content": "\n".join(f"{k}: {v}" for k, v in answers.items())}],
+            {"role": "user", "content": "\n".join(f"{k}: {v}" for k, v in answers.items() if k != "from_cv")}],
             temperature=0.1, max_tokens=600)
         facts.update({k: v for k, v in data.items() if k != "name"})
     except ChatError:
-        facts["skills"] = [p.strip(" .") for p in re.split(r",|;|\band\b|\n", intro) if p.strip(" .")][:10]
+        if not from_cv:
+            facts["skills"] = [p.strip(" .") for p in re.split(r",|;|\band\b|\n", intro) if p.strip(" .")][:10]
     city, country = parse_place(answers.get("place", ""))
     facts["location"] = ", ".join(x for x in (city, country) if x)
     if (remote := remote_preference(answers.get("place", ""))) is not None:
@@ -97,3 +101,16 @@ async def finish(app: "Luice", t: "Turn", answers: dict[str, str]) -> list[str]:
     text = await app.writer.profile_text(profile)
     app.store.update_session(t.key, {"profile_text": text})
     return [texts.PROFILE_READY, text, texts.NEXT_STEPS]
+
+
+async def take_cv(app: "Luice", t: "Turn", text: str) -> list[str]:
+    """A CV sent during setup answers the introduction question."""
+    answers = dict(t.session.get("answers") or {})
+    step = int(t.session.get("step", 0))
+    if STEPS[min(step, 2)] == "name" or not answers.get("name"):
+        return ["Thanks! First, what's your name? Then send your CV again."]
+    if STEPS[min(step, 2)] == "place":
+        return [texts.ASK_PLACE]
+    answers.update(intro=text[:6000], from_cv=True)
+    app.store.update_session(t.key, {"step": 2, "answers": answers})
+    return [texts.CV_READ, question("place", answers["name"])]
