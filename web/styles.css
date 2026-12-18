@@ -515,3 +515,19 @@ h4,h5{font-weight:600;color:var(--ink-2)}
 
 .js .phone-hero{animation:rise .9s .25s cubic-bezier(.2,.7,.2,1) both}
 @keyframes rise{from{opacity:0;translate:0 34px}}
+
+/* WhatsApp is not live yet: blurred button with a crisp "Coming soon" label */
+.btn-soon{cursor:default;box-shadow:0 14px 28px -18px rgba(70,160,60,.45)}
+.btn-soon .soon-blur{display:inline-flex;align-items:center;gap:12px;filter:blur(3px);opacity:.55;transition:filter .3s,opacity .3s}
+.btn-soon .soon-label{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;letter-spacing:.01em;color:var(--ink-2)}
+.btn-soon:hover{transform:none;background:linear-gradient(180deg,#95e072,#62bd50);box-shadow:0 14px 28px -18px rgba(70,160,60,.45)}
+.btn-soon:hover .dot{transform:none}
+.btn-soon:hover .soon-blur{filter:blur(4px);opacity:.45}
+.btn-soon:active{transform:none}
+
+/* How it works: keep the "Profile saved" card clear of the steps, as in the design */
+@media (min-width:821px){
+  #how .split-visual{justify-content:flex-end;padding-right:60px}
+  #how .float-saved{left:calc(100% - 515px)}
+}
+@media (min-width:821px) and (max-width:1020px){#how .float-saved{display:none}}
