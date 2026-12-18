@@ -13,6 +13,8 @@ def chat(*replies):
 
     def handler(req):
         seen.append(json.loads(req.content))
+        if not queue:
+            return httpx.Response(500)
         return httpx.Response(200, json={"choices": [{"message": {"content": queue.pop(0)}}]})
 
     client = ChatClient([Provider("p", "https://p.example", "k", "m")], retry_delay=0, transport=httpx.MockTransport(handler))

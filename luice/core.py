@@ -1,0 +1,102 @@
+"""Luice's brain. It knows nothing about Telegram or WhatsApp: a channel passes text in and gets replies back."""
+from __future__ import annotations
+
+import asyncio
+import logging
+import time
+from dataclasses import dataclass, field
+from typing import Any, Awaitable, Callable
+
+from . import commands, texts
+from .chat import ChatClient, ChatError
+from .config import Settings
+from .features import account, onboarding
+from .jobs.sources import Board
+from .limits import RateLimiter
+from .research.pages import Researcher
+from .store import Store
+from .writing.documents import Writer
+
+log = logging.getLogger(__name__)
+
+
+@dataclass
+class Turn:
+    """One incoming message and what Luice knew about the person when it arrived."""
+    key: str
+    channel: str
+    text: str
+    now: float
+    profile: dict[str, Any] = field(default_factory=dict)
+    session: dict[str, Any] = field(default_factory=dict)
+
+
+Handler = Callable[["Luice", Turn, str], Awaitable[list[str]]]
+
+
+class Luice:
+    def __init__(self, store: Store, chat: ChatClient, settings: Settings, board: Board | None = None,
+                 researcher: Researcher | None = None, clock: Callable[[], float] = time.time):
+        self.store, self.chat, self.settings = store, chat, settings
+        self.board, self.researcher, self.clock = board, researcher, clock
+        self.writer = Writer(chat, list(settings.forbidden_words))
+        self.limiter = RateLimiter(settings.rate_per_minute, settings.rate_per_day)
+        self._locks: dict[str, asyncio.Lock] = {}
+        self.commands: dict[str, Handler] = {
+            "help": account.help_, "menu": account.help_, "privacy": account.privacy,
+            "reset": account.reset, "profile": account.profile,
+        }
+
+    # -- entry points --------------------------------------------------------------------
+    async def handle(self, channel: str, chat_id: str, text: str) -> list[str]:
+        """One message in, replies out. Messages from one person are handled one at a time."""
+        key = f"{channel}:{chat_id}"
+        now = self.clock()
+        if not self.limiter.allow(key, now):
+            return [texts.TOO_FAST]
+        text = (text or "").strip()
+        if not text:
+            return [texts.EMPTY]
+        async with self._locks.setdefault(key, asyncio.Lock()):
+            self.store.ensure_user(key)
+            turn = Turn(key, channel, text, now, self.store.profile(key), self.store.session(key))
+            try:
+                replies = await self._route(turn)
+            except ChatError:
+                log.warning("no model provider could answer")
+                replies = [texts.BUSY]
+            except Exception:
+                log.exception("message handling failed")
+                replies = [texts.FAILED]
+            # If the person deleted their data during this turn, store nothing about the exchange.
+            if self.store.exists(key):
+                self.store.add_message(key, "user", text, now)
+                for reply in replies:
+                    self.store.add_message(key, "assistant", reply, now)
+            return replies
+
+    # -- routing ---------------------------------------------------------------------------
+    async def _route(self, t: Turn) -> list[str]:
+        command = commands.parse(t.text)
+        name, arg = command if command else ("", "")
+        if name in ("reset", "privacy"):  # available at any point, even mid-setup
+            return await self.commands[name](self, t, arg)
+        mode = t.session.get("mode", "new")
+        if mode == "new" or name == "start" and mode == "onboarding" and not (t.session.get("answers") or {}).get("name"):
+            return onboarding.start(self, t)
+        if name == "start" and mode == "onboarding":
+            return onboarding.resume(self, t)
+        if mode == "onboarding":
+            return await onboarding.answer(self, t)
+        if name in ("start", "hi", "hello", "hey"):
+            return [self.greeting(t)]
+        if name in self.commands:
+            return await self.commands[name](self, t, arg)
+        return [texts.MENU] if name else ["I'm still learning to chat. Send \"help\" to see what I can do."]
+
+    def greeting(self, t: Turn) -> str:
+        first = str(t.profile.get("name") or "").split(" ")[0]
+        hello = f"Hi {first}!" if first else "Hi!"
+        return (f"{hello} What can I help you with today?\n\n- \"find\": jobs that match you\n- \"profile\": your tailored profile\n"
+                "- \"practice interview\": a mock interview\n- \"daily 08:00\": new matches every morning\n\n"
+                "Or just tell me what you need. Send \"help\" to see everything.")
