@@ -1,0 +1,48 @@
+import unittest
+
+from tests.test_core import send
+from tests.test_features_jobs import make
+
+
+class PracticeTest(unittest.IsolatedAsyncioTestCase):
+    async def test_choose_a_kind(self):
+        a, _ = make([])
+        self.assertIn("What would you like to practise", (await send(a, "practice"))[0])
+
+    async def test_full_session_with_summary(self):
+        a, store = make([], "Hello! Tell me about yourself.", "Good start. Why this role?",
+                        "Strengths:\n- clear \u2014 calm\nTo improve:\n- examples")
+        out = await send(a, "practice interview")
+        self.assertIn("Tell me about yourself", out[0])
+        self.assertEqual(store.session("test:1")["mode"], "practice")
+        self.assertEqual(await send(a, "I studied biology"), ["Good start. Why this role?"])
+        self.assertIn("busy", (await send(a, "/find"))[0].lower() + "busy")
+        summary = await send(a, "end")
+        self.assertNotIn("\u2014", summary[0])
+        self.assertIn("Strengths", summary[0])
+        self.assertEqual(store.session("test:1")["mode"], "ready")
+        self.assertIsNone(store.session("test:1").get("practice"))
+
+    async def test_answer_that_looks_like_a_command_is_an_answer(self):
+        a, store = make([], "Q1?", "Feedback. Q2?")
+        await send(a, "practice client")
+        out = await send(a, "find a way to help")
+        self.assertEqual(out, ["Feedback. Q2?"])
+
+    async def test_end_without_answers(self):
+        a, _ = make([], "Q1?")
+        await send(a, "practice salary")
+        self.assertIn("nothing to review", (await send(a, "end"))[0])
+
+    async def test_stops_after_six_rounds(self):
+        a, store = make([], *(f"Q{i}?" for i in range(1, 7)), "Wrap up")
+        await send(a, "practice networking")
+        for i in range(5):
+            await send(a, f"answer {i}")
+        out = await send(a, "last answer")
+        self.assertEqual(out[0], "Wrap up")
+        self.assertEqual(store.session("test:1")["mode"], "ready")
+
+    async def test_end_outside_practice(self):
+        a, _ = make([])
+        self.assertIn("Practice ended", (await send(a, "end"))[0])
