@@ -23,7 +23,7 @@ MENU = (
     "**Jobs**\n"
     "- \"find\": jobs that match your profile\n"
     "- \"find data analyst internship\": search for something specific\n"
-    "- \"find more\": new matches only\n"
+    "- \"find 10\": up to 10 jobs. \"find more\": new matches only. \"last\": the last list again\n"
     "- \"daily 08:00\": new matches every morning. \"daily off\" stops them\n\n"
     "**Writing to a job**\n"
     "Every job I send has a number. Use it to pick the job:\n"
@@ -118,3 +118,7 @@ CV_NOT_ENOUGH = "I need a few more lines to work with. Send your CV as a PDF or 
 CV_STORED = "[a CV file was sent; its text was read and not kept]"
 
 DAILY_HEAD = "Good morning{name}! Here are today's new matches."
+
+UNAPPLIED_HEAD = "Jobs from your last search that you haven't marked as applied:"
+UNAPPLIED_TAIL = "(Send \"applied 1\" once you've applied. Their numbers still work for \"proposal\" and \"email\".)"
+NO_LAST = "I haven't shown you any jobs yet. Send \"find\" to see some."

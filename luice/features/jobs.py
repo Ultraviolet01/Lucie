@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .. import texts
 from ..jobs.model import Job
-from ..jobs.search import format_pick, search
+from ..jobs.search import Pick, format_pick, search
 from ..profile import parse_place
 
 if TYPE_CHECKING:
@@ -16,6 +16,7 @@ if TYPE_CHECKING:
 SHOWN_KEPT = 40      # job numbers remembered so "proposal 3" still works
 SEEN_KEPT = 400      # ids not shown again by "find more"
 PER_SEARCH = 5
+MAX_PER_SEARCH = 10
 
 
 def shown_job(session: dict, number: str) -> Job | None:
@@ -23,42 +24,79 @@ def shown_job(session: dict, number: str) -> Job | None:
     return Job.from_dict(data) if isinstance(data, dict) else None
 
 
-def remember(app: "Luice", t: "Turn", picks) -> None:
+def remember(app: "Luice", t: "Turn", picks, query: str = "") -> None:
     """Number the jobs shown, and keep them so later commands can refer to them."""
     session = app.store.session(t.key)
     shown, seen = dict(session.get("shown") or {}), list(session.get("seen") or [])
     counter = int(session.get("counter") or 0)
+    batch: list[int] = []
     for pick in picks:
         counter += 1
-        shown[str(counter)] = pick.job.to_dict()
+        shown[str(counter)] = {**pick.job.to_dict(), "why": pick.why}
         seen.append(pick.job.id)
+        batch.append(counter)
     for old in sorted(shown, key=int)[:-SHOWN_KEPT]:
         del shown[old]
-    app.store.update_session(t.key, {"shown": shown, "seen": seen[-SEEN_KEPT:], "counter": counter})
+    app.store.update_session(t.key, {"shown": shown, "seen": seen[-SEEN_KEPT:], "counter": counter,
+                                     "last_batch": batch, "last_query": query})
 
 
-async def find_jobs(app: "Luice", t: "Turn", query: str = "", *, more: bool = False) -> tuple[list[str], list]:
+async def find_jobs(app: "Luice", t: "Turn", query: str = "", *, more: bool = False,
+                    n: int = PER_SEARCH) -> tuple[list[str], list]:
     """(messages, picks). Numbers continue from the person's last search."""
     profile = t.profile
     remote = True if re.search(r"\bremote\b", query, re.I) else (None if profile.get("remote_ok") else False)
     near = None if remote or profile.get("remote_ok") else parse_place(str(profile.get("location") or ""))
     seen = set((app.store.session(t.key).get("seen") or []))
-    picks = await search(app.board, app.chat, profile, query, n=PER_SEARCH, remote=remote, near=near,
+    picks = await search(app.board, app.chat, profile, query, n=n, remote=remote, near=near,
                          skip_ids=seen if more else None, max_age_days=app.settings.max_job_age_days)
     if not picks:
         return [texts.NO_MORE if more else texts.NO_JOBS], []
     start = int(app.store.session(t.key).get("counter") or 0)
-    remember(app, t, picks)
+    remember(app, t, picks, query)
     cards = [format_pick(start + i, p) for i, p in enumerate(picks, 1)]
     return cards + [texts.JOBS_FOOTER], picks
+
+
+def not_applied_note(session: dict) -> str:
+    """The jobs from the last search that the person has not marked as applied."""
+    done = {j.get("id") for j in session.get("applied") or []}
+    lines = []
+    for number in session.get("last_batch") or []:
+        job = shown_job(session, number)
+        if job and job.id not in done:
+            lines.append(f"{number}. {job.title[:60]} at {job.company}")
+    if not lines:
+        return ""
+    return (texts.UNAPPLIED_HEAD + "\n" + "\n".join(lines[:PER_SEARCH]) + "\n" + texts.UNAPPLIED_TAIL)
+
+
+def parse_find(arg: str) -> tuple[int, str]:
+    """"10 data jobs" -> (10, "data jobs"). The count is between 1 and 10."""
+    m = re.match(r"(\d{1,2})\b\s*(?:jobs?\b)?\s*(.*)", arg.strip(), re.I)
+    if not m:
+        return PER_SEARCH, arg.strip()
+    return max(1, min(int(m.group(1)), MAX_PER_SEARCH)), m.group(2).strip()
 
 
 async def find(app: "Luice", t: "Turn", arg: str) -> list[str]:
     if app.board is None:
         return [texts.NO_BOARD]
     more = arg.lower() == "more"
-    messages, _ = await find_jobs(app, t, "" if more else arg, more=more)
-    return messages
+    note = "" if more else not_applied_note(t.session)   # worked out before this search replaces the last list
+    n, query = (PER_SEARCH, t.session.get("last_query") or "") if more else parse_find(arg)
+    messages, picks = await find_jobs(app, t, query, more=more, n=n)
+    return ([note] if note and picks else []) + messages
+
+
+async def last(app: "Luice", t: "Turn", arg: str) -> list[str]:
+    """Show the jobs from the last search again."""
+    cards = []
+    for number in t.session.get("last_batch") or []:
+        if job := shown_job(t.session, number):
+            why = (t.session.get("shown") or {}).get(str(number), {}).get("why", "")
+            cards.append(format_pick(int(number), Pick(job, why)))
+    return cards + [texts.JOBS_FOOTER] if cards else [texts.NO_LAST]
 
 
 def valid_zone(name: str) -> str | None:

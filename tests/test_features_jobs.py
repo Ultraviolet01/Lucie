@@ -78,3 +78,44 @@ class JobsFeatureTest(unittest.IsolatedAsyncioTestCase):
         a, _ = make([])
         a.board = None
         self.assertIn("isn't set up", (await send(a, "find"))[0])
+
+
+class FindExtrasTest(unittest.IsolatedAsyncioTestCase):
+    async def test_count_and_query(self):
+        from luice.features.jobs import parse_find
+        self.assertEqual(parse_find("10 data jobs"), (10, "data jobs"))
+        self.assertEqual(parse_find("50"), (10, ""))
+        self.assertEqual(parse_find("0 jobs"), (1, ""))
+        self.assertEqual(parse_find("remote design"), (5, "remote design"))
+        self.assertEqual(parse_find(""), (5, ""))
+
+    async def test_find_ten_shows_ten(self):
+        a, store = make([job(i) for i in range(1, 14)])
+        out = await send(a, "find 10")
+        self.assertEqual(sum(1 for m in out if m.startswith("**Job")), 10)
+
+    async def test_find_more_repeats_the_last_search(self):
+        a, store = make([job(i, "Data Analyst") for i in range(1, 7)] + [job(i, "Nurse Assistant") for i in range(7, 12)])
+        await send(a, "find data analyst")
+        self.assertEqual(store.session("test:1")["last_query"], "data analyst")
+        await send(a, "find more")
+        self.assertEqual(store.session("test:1")["last_query"], "data analyst")
+
+    async def test_unapplied_note_and_last_list(self):
+        a, store = make([job(i) for i in range(1, 12)])
+        await send(a, "find")
+        await send(a, "applied 1")
+        again = await send(a, "find")
+        self.assertIn("haven't marked as applied", again[0])
+        self.assertNotIn("1. Data Analyst at Co1", again[0])
+        self.assertIn("2. Data Analyst", again[0])
+        last = await send(a, "last")
+        self.assertIn("**Job 6:", last[0])
+        sentence = await send(a, "which jobs did you show me last?")
+        self.assertIn("**Job 6:", sentence[0])
+
+    async def test_last_before_any_search_and_in_a_sentence(self):
+        a, _ = make([])
+        self.assertIn("haven't shown", (await send(a, "last"))[0])
+        a2, _ = make([], "Sure.")
+        self.assertEqual(await send(a2, "what was the last thing I should fix on my CV?"), ["Sure."])

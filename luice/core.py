@@ -46,7 +46,7 @@ class Luice:
         self.commands: dict[str, Handler] = {
             "help": account.help_, "menu": account.help_, "privacy": account.privacy,
             "reset": account.reset, "profile": account.profile,
-            "find": jobs.find, "daily": jobs.daily, "timezone": jobs.timezone, "applied": jobs.applied,
+            "find": jobs.find, "last": jobs.last, "daily": jobs.daily, "timezone": jobs.timezone, "applied": jobs.applied,
             "proposal": writing.proposal, "email": writing.email, "portfolio": writing.portfolio,
             "practice": practice.start, "update": talk.update, "end": practice.end,
         }
@@ -114,6 +114,8 @@ class Luice:
             return await self.commands[name](self, t, arg)
         if name:
             return [texts.MENU]
+        if commands.asks_for_last_list(t.text):
+            return await jobs.last(self, t, "")
         return await talk.talk(self, t)
 
     def greeting(self, t: Turn) -> str:

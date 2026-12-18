@@ -10,9 +10,9 @@ import re
 
 SLASH_ONLY = {"update", "remember", "add", "more", "apply", "cover", "jobs", "search", "opportunities", "tz", "cold",
               "coldemail", "mail", "applications", "restart", "stop", "done", "quit", "exit"}
-PLAIN = {"find", "profile", "proposal", "email", "applied", "daily", "practice", "portfolio", "timezone", "privacy",
+PLAIN = {"last", "find", "profile", "proposal", "email", "applied", "daily", "practice", "portfolio", "timezone", "privacy",
          "reset", "help", "menu", "start", "end", "cancel", "hi", "hello", "hey"}
-ALIASES = {"jobs": "find", "search": "find", "opportunities": "find", "cover": "proposal", "apply": "proposal",
+ALIASES = {"relist": "last", "jobs": "find", "search": "find", "opportunities": "find", "cover": "proposal", "apply": "proposal",
            "cold": "email", "coldemail": "email", "mail": "email", "applications": "applied", "tz": "timezone",
            "remember": "update", "add": "update", "restart": "start", "stop": "end", "done": "end",
            "quit": "end", "exit": "end"}
@@ -46,6 +46,8 @@ def parse(text: str) -> tuple[str, str] | None:
         return "portfolio", "none"
     if first == "find" and re.fullmatch(r"more|next(?: jobs?)?", arg, re.I):
         return "find", "more"
+    if first == "last" and arg and not re.fullmatch(r"(?:jobs?|list|search|results?)", arg, re.I):
+        return None
     if first == "more" and not arg:
         return "find", "more"
     if first not in PLAIN and not (slash and first in SLASH_ONLY):
@@ -55,3 +57,12 @@ def parse(text: str) -> tuple[str, str] | None:
     if not slash and (len(text.split()) > MAX_PLAIN_WORDS or "\n" in text or text.endswith("?")):
         return None
     return ALIASES.get(first, first), arg
+
+
+LAST_LIST = re.compile(r"\b(?:which|what|show|send|see|repeat|resend)\b.*\b(?:jobs?|list)\b.*"
+                       r"\b(?:last|again|before|earlier|showed|sent|gave)\b|\blast (?:jobs?|list)\b", re.I)
+
+
+def asks_for_last_list(text: str) -> bool:
+    """"which jobs did you show me last?": a question about the previous list, not a request for a new search."""
+    return len(text) < 120 and bool(LAST_LIST.search(text))
