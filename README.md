@@ -39,6 +39,22 @@ Docker: `docker build -t luice .` then `docker run --env-file .env -v luice-data
 Settings are in `.env.example`. The language model is any service with an OpenAI-style `/chat/completions`
 endpoint; list up to eight as `LLM_1_*` to `LLM_8_*` and Luice fails over to the next when one is busy or down.
 
+## Deploy on Fly.io
+
+The bot only makes outgoing connections, so it needs no public port. It must run as exactly one always-on
+machine, because the database is a file on that machine's volume.
+
+```bash
+fly apps create luice-bot                      # use your own free name, and put it in fly.toml
+fly volumes create luice_data --size 1 --region jnb
+fly secrets set TELEGRAM_BOT_TOKEN=... LLM_1_API_KEY=... LLM_1_BASE_URL=... LLM_1_MODEL=... LLM_1_NAME=main
+fly deploy --ha=false
+fly logs                                       # look for "Luice is running"
+```
+
+Add other settings from `.env.example` the same way (`fly secrets set NAME=value`). Back up the volume with
+`fly volumes snapshots list`. Never put keys in `fly.toml` or commit them.
+
 ## Tests
 
 ```bash
