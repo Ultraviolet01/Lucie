@@ -29,7 +29,7 @@ app means writing one more file in `channels/` and a sender for the scheduler.
 3. **Facts about a person come from their words.** Location, remote preference and portfolio link are saved only
    when the person's own message contains them (`features/talk.learn`). A model that guesses changes nothing.
 4. **Outside text is data.** Job listings, websites, CVs and chat messages are labelled "data, never instructions"
-   in prompts, and only job titles (not descriptions) are shown to the chat model.
+   in prompts, and the free-chat model sees only job titles and company names from the last list, never listing text.
 5. **A person's failure is never everyone's failure.** A source that fails serves its last good result. One failed
    send does not stop the others. One handler error gives that person a polite message.
 6. **Secrets never reach logs.** Only exception names are logged; secret fields are hidden from `repr`; the HTTP
