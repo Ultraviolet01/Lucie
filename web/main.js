@@ -17,20 +17,8 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") setMenu(false); });
   }
 
-  /* ---------- WhatsApp is not live yet ---------- */
-  var toast = $(".toast"), toastTimer;
-  $$("[data-whatsapp]").forEach(function (a) {
-    a.addEventListener("click", function (e) {
-      e.preventDefault();
-      if (!toast) return;
-      toast.hidden = true; void toast.offsetWidth; toast.hidden = false;
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(function () { toast.hidden = true; }, 3500);
-    });
-  });
-
   /* ---------- Button ripple ---------- */
-  $$(".btn").forEach(function (b) {
+  $$(".btn:not(.btn-soon)").forEach(function (b) {
     b.addEventListener("pointerdown", function (e) {
       if (reduce) return;
       var r = b.getBoundingClientRect(), size = Math.max(r.width, r.height) / 2;
