@@ -34,3 +34,13 @@ class ConfigTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SecretsTest(unittest.TestCase):
+    def test_secrets_are_not_in_repr_and_token_is_read(self):
+        s = Settings.from_env({"LLM_1_API_KEY": "sk-secret", "LLM_1_BASE_URL": "https://p", "LLM_1_MODEL": "m",
+                               "TELEGRAM_BOT_TOKEN": "123:tok", "JOOBLE_API_KEY": "jk"})
+        self.assertEqual(s.telegram_token, "123:tok")
+        shown = repr(s)
+        for secret in ("sk-secret", "123:tok", "jk"):
+            self.assertNotIn(secret, shown)

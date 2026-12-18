@@ -6,7 +6,7 @@ Nothing here talks to the network.
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Mapping
 
@@ -37,7 +37,7 @@ class Provider:
     """One chat-completions service (any OpenAI-style endpoint)."""
     name: str
     base_url: str
-    api_key: str
+    api_key: str = field(repr=False)
     model: str
 
 
@@ -49,15 +49,16 @@ class Settings:
     llm_timeout: float
     job_sources: tuple[str, ...]
     startup_boards: str
-    jooble_api_key: str
+    jooble_api_key: str = field(repr=False)
     jooble_host: str
-    jsearch_api_key: str
+    jsearch_api_key: str = field(repr=False)
     jsearch_daily_limit: int
     max_job_age_days: int
     message_retention_days: int
     rate_per_minute: int
     rate_per_day: int
     forbidden_words: tuple[str, ...]
+    telegram_token: str = field(default="", repr=False)
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> "Settings":
@@ -98,4 +99,5 @@ class Settings:
             rate_per_minute=int(get("RATE_LIMIT_PER_MINUTE", "12")),
             rate_per_day=int(get("RATE_LIMIT_PER_DAY", "300")),
             forbidden_words=tuple(w.strip() for w in get("LUICE_FORBIDDEN_WORDS").split(",") if w.strip()),
+            telegram_token=get("TELEGRAM_BOT_TOKEN"),
         )
