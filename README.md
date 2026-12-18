@@ -1,8 +1,9 @@
 # Lucie
 
-Lucie is an AI career assistant that lives in a chat app. It is for people who have just finished school or
-skills training and want their first opportunities: it remembers who you are, finds matching jobs, writes
-applications and cold emails, runs practice interviews and sends a daily list of new matches.
+Lucie is a personalised AI career assistant that lives in a chat app. It is for people who have just finished
+school or skills training and want their first opportunities: it remembers who you are, then finds matching jobs
+and just-funded startups, writes applications and cold emails, reviews your CV, runs practice interviews and sends
+a daily list of new matches, all picked and written for your own skills and goals.
 
 Everything here was written from scratch. It talks to Telegram today; the core does not know anything about
 Telegram, so another chat app is a thin layer on top (see `luice/channels/telegram.py`).
