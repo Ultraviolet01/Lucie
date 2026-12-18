@@ -85,3 +85,23 @@ class AgentTest(unittest.IsolatedAsyncioTestCase):
         await send(a, "find")
         listing = last_jobs(store.session("test:1"))
         self.assertEqual(listing, "1. Data Analyst at Co1")
+
+
+class NewActionsTest(unittest.IsolatedAsyncioTestCase):
+    async def test_asking_what_to_learn_shows_the_skills_gap(self):
+        from tests.test_features_review import REVIEW
+        a, _ = make([], reply("Let me check.", "skills_gap"), REVIEW)
+        out = await send(a, "what skills should I add to keep up with other data analysts?")
+        self.assertEqual(out[0], "Let me check.")
+        self.assertIn("Skills to build", out[1])
+
+    async def test_asking_for_funded_startups_runs_that_search(self):
+        a, _ = make([], reply("On it.", "find_startups"))
+        out = await send(a, "any startups that just got funding?")
+        self.assertEqual(out[0], "On it.")
+        self.assertIn("can't read startup news", out[1])   # no feeds in the test app
+
+    async def test_cv_tips_without_a_cv_asks_for_one(self):
+        a, _ = make([], reply("", "cv_tips"))
+        out = await send(a, "how can I improve my CV?")
+        self.assertIn("Send me your CV", out[-1])

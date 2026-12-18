@@ -41,3 +41,17 @@ class LimiterTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NewCommandsTest(unittest.TestCase):
+    def test_startups_skills_and_cv_commands(self):
+        self.assertEqual(parse("startups"), ("startups", ""))
+        self.assertEqual(parse("startups all"), ("startups", "all"))
+        self.assertEqual(parse("/funded"), ("startups", ""))
+        self.assertEqual(parse("skills"), ("skills", ""))
+        self.assertEqual(parse("/cv"), ("cvtips", ""))
+        self.assertEqual(parse("cvtips"), ("cvtips", ""))
+
+    def test_a_sentence_starting_with_skills_is_conversation(self):
+        self.assertIsNone(parse("skills I have are excel and python"))
+        self.assertIsNone(parse("startups in lagos hiring designers?"))

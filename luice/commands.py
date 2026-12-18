@@ -8,11 +8,11 @@ from __future__ import annotations
 
 import re
 
-SLASH_ONLY = {"update", "remember", "add", "more", "apply", "cover", "jobs", "search", "opportunities", "tz", "cold",
+SLASH_ONLY = {"cv", "funded", "funding", "upskill", "update", "remember", "add", "more", "apply", "cover", "jobs", "search", "opportunities", "tz", "cold",
               "coldemail", "mail", "applications", "restart", "stop", "done", "quit", "exit"}
-PLAIN = {"last", "find", "profile", "proposal", "email", "applied", "daily", "practice", "portfolio", "timezone", "privacy",
+PLAIN = {"startups", "skills", "cvtips", "last", "find", "profile", "proposal", "email", "applied", "daily", "practice", "portfolio", "timezone", "privacy",
          "reset", "help", "menu", "start", "end", "cancel", "hi", "hello", "hey"}
-ALIASES = {"relist": "last", "jobs": "find", "search": "find", "opportunities": "find", "cover": "proposal", "apply": "proposal",
+ALIASES = {"cv": "cvtips", "funded": "startups", "funding": "startups", "upskill": "skills", "relist": "last", "jobs": "find", "search": "find", "opportunities": "find", "cover": "proposal", "apply": "proposal",
            "cold": "email", "coldemail": "email", "mail": "email", "applications": "applied", "tz": "timezone",
            "remember": "update", "add": "update", "restart": "start", "stop": "end", "done": "end",
            "quit": "end", "exit": "end"}
@@ -52,6 +52,8 @@ def parse(text: str) -> tuple[str, str] | None:
         return "find", "more"
     if first not in PLAIN and not (slash and first in SLASH_ONLY):
         return None
+    if first in ("skills", "cvtips") and arg and not slash:
+        return None  # "skills I have are excel and python" is conversation
     if first in ("hi", "hello", "hey") and arg:
         return None  # "hello world" is conversation; only a bare greeting is handled here
     if not slash and (len(text.split()) > MAX_PLAIN_WORDS or "\n" in text or text.endswith("?")):

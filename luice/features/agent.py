@@ -14,7 +14,7 @@ from ..chat import parse_json_object
 from ..profile import brief
 from ..rules import clean_dashes, remove_unknown_links
 from ..writing import prompts
-from . import account, jobs, practice, talk, writing
+from . import account, jobs, practice, review, startups, talk, writing
 
 if TYPE_CHECKING:
     from ..core import Lucie, Turn
@@ -56,6 +56,12 @@ async def run_action(app: "Lucie", t: "Turn", action: str, args: dict[str, Any])
         return await writing.email(app, t, f"{who} {site}".strip())
     if action == "start_practice":
         return await practice.start(app, t, str(args.get("practice_type") or "interview"))
+    if action == "find_startups":
+        return await startups.startups(app, t, "")
+    if action == "skills_gap":
+        return await review.skills(app, t, "")
+    if action == "cv_tips":
+        return await review.cvtips(app, t, "")
     if action == "set_daily":
         return await jobs.daily(app, t, str(args.get("time") or ""))
     return []
