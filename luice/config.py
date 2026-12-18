@@ -11,6 +11,10 @@ from pathlib import Path
 from typing import Mapping
 
 
+DEFAULT_JOB_SOURCES = ("remotive,arbeitnow,jooble,jsearch,myjobmag,himalayas,remoteok,weworkremotely,"
+                       "jobicy,startups,hn")
+
+
 def read_env_file(path: Path) -> dict[str, str]:
     """KEY=value lines, ignoring blanks and #comments. Quotes around a value are removed."""
     values: dict[str, str] = {}
@@ -43,6 +47,13 @@ class Settings:
     db_path: str
     timezone: str
     llm_timeout: float
+    job_sources: tuple[str, ...]
+    startup_boards: str
+    jooble_api_key: str
+    jooble_host: str
+    jsearch_api_key: str
+    jsearch_daily_limit: int
+    max_job_age_days: int
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> "Settings":
@@ -72,4 +83,11 @@ class Settings:
             db_path=get("LUICE_DB_PATH", "luice.db"),
             timezone=get("LUICE_TIMEZONE", "UTC"),
             llm_timeout=float(get("LLM_TIMEOUT", "45")),
+            job_sources=tuple(x.strip().lower() for x in get("JOB_SOURCES", DEFAULT_JOB_SOURCES).split(",") if x.strip()),
+            startup_boards=get("STARTUP_BOARDS"),
+            jooble_api_key=get("JOOBLE_API_KEY"),
+            jooble_host=get("JOOBLE_HOST", "ng.jooble.org"),
+            jsearch_api_key=get("JSEARCH_API_KEY"),
+            jsearch_daily_limit=int(get("JSEARCH_DAILY_LIMIT", "6")),
+            max_job_age_days=int(get("MAX_JOB_AGE_DAYS", "45")),
         )
