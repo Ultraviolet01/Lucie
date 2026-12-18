@@ -198,7 +198,7 @@ h4,h5{font-weight:600;color:var(--ink-2)}
 .split-rev .split-text{padding-left:30px}
 
 /* privacy */
-.privacy{background:var(--cream);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:40px 24px}
+.privacy{background:var(--cream);padding:40px 24px}
 .privacy ul{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .privacy li{display:flex;align-items:center;gap:14px;font-size:17px;font-weight:500}
 .privacy .feat-icon{width:36px;height:36px;border-radius:10px}
@@ -223,7 +223,7 @@ h4,h5{font-weight:600;color:var(--ink-2)}
 .final-sub{font-size:23px;color:var(--muted);margin-bottom:34px}
 
 /* footer */
-.footer{background:var(--cream);border-top:1px solid var(--line);padding:44px 24px}
+.footer{background:var(--cream);padding:44px 24px}
 .footer-inner{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
 .footer-brand{display:flex;align-items:center;gap:12px}
 .footer .brand-name{font-size:21px}
