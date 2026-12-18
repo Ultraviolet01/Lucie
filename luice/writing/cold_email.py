@@ -28,7 +28,8 @@ def clean_brief(data: dict[str, Any], known_text: str) -> dict[str, Any]:
     if not isinstance(data, dict):
         return {}
     one = lambda v, n: re.sub(r"\s+", " ", str(v or "")).strip()[:n]  # noqa: E731
-    out: dict[str, Any] = {"what_they_do": one(data.get("what_they_do"), 300), "details": _strings(data.get("details"), 4),
+    out: dict[str, Any] = {"what_they_do": one(data.get("what_they_do"), 300), "project": one(data.get("project"), 450),
+                           "details": _strings(data.get("details"), 6),
                            "needs": _strings(data.get("needs"), 3), "hooks": _strings(data.get("hooks"), 2),
                            "gaps": _strings(data.get("gaps"), 2), "matches": [], "contact": ""}
     for m in data.get("matches") if isinstance(data.get("matches"), list) else []:
@@ -38,16 +39,18 @@ def clean_brief(data: dict[str, Any], known_text: str) -> dict[str, Any]:
     addresses = re.findall(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", contact)
     if contact and all(a.lower() in known_text.lower() for a in addresses):
         out["contact"] = contact
-    for key in ("what_they_do", "details", "needs", "hooks", "gaps"):
+    for key in ("what_they_do", "project", "details", "needs", "hooks", "gaps"):
         out[key] = (remove_unknown_links(out[key], [], known_text) if isinstance(out[key], str)
                     else [remove_unknown_links(v, [], known_text) for v in out[key]])
-    return out if any(out[k] for k in ("what_they_do", "details", "needs", "matches")) else {}
+    return out if any(out[k] for k in ("what_they_do", "project", "details", "needs", "matches")) else {}
 
 
 def brief_for_writer(b: dict[str, Any]) -> str:
     if not b:
         return "(none: work from the company research)"
     lines = [f"What they do: {b['what_they_do']}"] if b.get("what_they_do") else []
+    if b.get("project"):
+        lines.append(f"Project: {b['project']}")
     for key, label in (("details", "Detail"), ("needs", "They need"), ("hooks", "Hook")):
         lines += [f"{label}: {v}" for v in b.get(key, [])]
     lines += [f"Match: they need {m['they_need']}; the person has {m['you_have']}" for m in b.get("matches", [])]
@@ -64,7 +67,9 @@ def brief_for_person(b: dict[str, Any], company: str, pages: int) -> str:
                                                    if pages else " from the job listing:")]
     if b.get("what_they_do"):
         lines.append(b["what_they_do"])
-    lines += [f"- {v}" for v in b.get("details", [])[:3]]
+    if b.get("project"):
+        lines += ["", "The project: " + b["project"]]
+    lines += [f"- {v}" for v in b.get("details", [])[:4]]
     if b.get("needs"):
         lines.append("What they need: " + "; ".join(b["needs"]))
     if b.get("matches"):
@@ -107,7 +112,7 @@ async def write_cold_email(writer: Writer, profile: dict[str, Any], company: str
     email = await writer.draft(
         prompts.COLD_EMAIL,
         f"PERSON:\n{profile_brief(profile)}\n\n{about}\n\nSTARTUP: {company}\n\nRESEARCH BRIEF:\n{brief_for_writer(brief)}\n\n"
-        f"COMPANY RESEARCH:\n{research.text}\n\n{about_job}", allowed_links=[], portfolio=portfolio, known_text=known)
+        f"COMPANY RESEARCH (the most relevant part):\n{research.text[:7000]}\n\n{about_job}", allowed_links=[], portfolio=portfolio, known_text=known)
     out: list[str] = []
     if summary := brief_for_person(brief, company, len(research.site_pages)):
         out.append(summary)
@@ -117,7 +122,9 @@ async def write_cold_email(writer: Writer, profile: dict[str, Any], company: str
         notes.append(f"I found their website from the job listing: {short_url(research.site_pages[0].url)}. If that's the "
                      "wrong company, send the right site.")
     if research.pages:
-        notes.append(f"I read: {research.read_list()}. Check anything specific I mention before you send it.")
+        n = len(research.pages)
+        notes.append(f"I read {n} page{'s' if n != 1 else ''} in depth: {research.read_list()}. Check anything specific "
+                     "I mention before you send it.")
     if research.failed:
         notes.append(f"I couldn't open {', '.join(short_url(u) for u in research.failed)}, so this is based on the job "
                      "listing only. Check the facts before you send it.")

@@ -44,7 +44,7 @@ class WritingFeatureTest(unittest.IsolatedAsyncioTestCase):
         out = await send(a, "email 1 acme.com")
         joined = "\n".join(out)
         self.assertIn("Your cold email to Acme", joined)
-        self.assertIn("I read:", joined)
+        self.assertIn("I read 2 pages in depth", joined)
         self.assertIn("Job link: https://jobs.example/x1", joined)
 
     async def test_email_needs_a_number_and_a_researcher(self):

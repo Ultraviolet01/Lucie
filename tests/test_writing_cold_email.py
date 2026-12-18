@@ -72,3 +72,18 @@ class EmailTest(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ProjectBriefTest(unittest.TestCase):
+    def test_the_project_is_kept_shown_and_given_to_the_writer(self):
+        from luice.writing.cold_email import brief_for_person, brief_for_writer, clean_brief
+        b = clean_brief({"what_they_do": "Farm robots", "project": "The Weeder cuts weeding time by 40 percent on 120 farms.",
+                         "details": ["a"] * 8, "matches": []}, "")
+        self.assertIn("40 percent", b["project"])
+        self.assertEqual(len(b["details"]), 6)
+        self.assertIn("Project: The Weeder", brief_for_writer(b))
+        self.assertIn("The project: The Weeder", brief_for_person(b, "Acme", 5))
+
+    def test_a_brief_with_only_a_project_still_counts(self):
+        from luice.writing.cold_email import clean_brief
+        self.assertTrue(clean_brief({"project": "A water sensor for farms"}, ""))
