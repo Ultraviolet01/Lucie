@@ -8,6 +8,7 @@ import sys
 from dataclasses import dataclass
 from typing import Callable
 
+from . import checks
 from .chat import ChatClient
 from .config import Settings
 from .core import Luice
@@ -47,6 +48,15 @@ def setup_logging() -> None:
         logging.getLogger(noisy).setLevel(logging.WARNING)
 
 
+async def run_checks(settings: Settings, parts: Parts) -> None:
+    """In the background, so the bot answers while the checks run."""
+    try:
+        await checks.check_models(settings)
+        await checks.check_job_sources(parts.luice.board)
+    except Exception as e:
+        log.warning("start-up checks failed: %s", type(e).__name__)
+
+
 async def run_telegram(settings: Settings) -> None:
     from .channels import telegram
     from .scheduler import Scheduler
@@ -55,6 +65,7 @@ async def run_telegram(settings: Settings) -> None:
     application = telegram.build(parts.luice, settings.telegram_token)
     scheduler = Scheduler(parts.luice, telegram.make_sender(application.bot))
     stop = asyncio.Event()
+    startup = None
     loop = asyncio.get_running_loop()
     for sig in (signal.SIGINT, signal.SIGTERM):
         try:
@@ -66,10 +77,14 @@ async def run_telegram(settings: Settings) -> None:
         await application.start()
         await application.updater.start_polling(drop_pending_updates=True)
         scheduler.start()
+        startup = asyncio.create_task(run_checks(settings, parts))
         log.info("Luice is running")
         await stop.wait()
     finally:
         log.info("Luice is stopping")
+        if startup:
+            startup.cancel()
+            await asyncio.gather(startup, return_exceptions=True)
         await scheduler.stop()
         if application.updater.running:
             await application.updater.stop()
