@@ -82,3 +82,25 @@ class SourcesTest(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class QuerySourceTest(unittest.IsolatedAsyncioTestCase):
+    async def test_query_sources_are_cached_per_search_and_skipped_without_one(self):
+        from luice.jobs.model import Job
+        from luice.jobs.sources import Query, QuerySource
+        asked = []
+
+        class Searchy(QuerySource):
+            name, ttl = "searchy", 100
+
+            async def fetch_for(self, http, query):
+                asked.append(query.words)
+                return [Job(id=query.words, title="T", company="C", location="", url="https://a.example", source="s")]
+
+        b = board(lambda r: httpx.Response(200), [Searchy()])
+        self.assertEqual(await b.all_jobs(), [])                       # no query: not asked
+        self.assertEqual(await b.all_jobs(Query(())), [])              # nothing to search for: not asked
+        await b.all_jobs(Query(("python",)))
+        await b.all_jobs(Query(("python",)))
+        await b.all_jobs(Query(("design",)))
+        self.assertEqual(asked, ["python", "design"])
