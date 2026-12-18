@@ -1,7 +1,9 @@
 """Read a startup's own website before writing to it.
 
 Reads the home page, then up to six of the site's own pages that usually say what a company does
-(about, product, customers, team, careers, blog), plus the job listing when there is one. Only text the
+(about, product, customers, team, careers, blog), then follows links from those pages one step further
+into the specific products, projects, case studies and posts (a deep read, up to DEEP_PAGES more),
+plus the job listing when there is one. Only text the
 site itself shows is kept, and it is handed to the model as the sole source of facts about the company.
 It can't read pages that need JavaScript, news, funding rounds, LinkedIn or reviews.
 """
@@ -24,7 +26,8 @@ SECTIONS: list[tuple[str, re.Pattern[str], str | None]] = [
     ("blog", re.compile(r"blog|news|press|changelog|updates|insights", re.I), "/blog"),
 ]
 USEFUL_LINK = re.compile("|".join(p.pattern for _, p, _ in SECTIONS), re.I)
-MAX_CHARS_PER_PAGE, MAX_TOTAL_CHARS = 2500, 14_000
+MAX_CHARS_PER_PAGE, MAX_TOTAL_CHARS = 3000, 20_000
+DEEP_PAGES = 6   # how many pages to read one step deeper than the main sections
 # Sites that are job boards, application systems or social networks, never the company's own site.
 NOT_COMPANY = {"remotive", "arbeitnow", "jooble", "himalayas", "remoteok", "weworkremotely", "linkedin", "indeed",
                "glassdoor", "wellfound", "greenhouse", "lever", "ashbyhq", "workable", "bamboohr", "recruitee",
@@ -163,7 +166,9 @@ class Researcher:
             else:
                 home.section = "home"
                 out.pages.append(home)
-                out.pages += await self._sections(home)
+                sections = await self._sections(home)
+                out.pages += sections
+                out.pages += await self._deeper(home, sections)
         if listing and (page := await self._page(listing)):
             page.section = "listing"
             out.pages.append(page)
@@ -186,6 +191,33 @@ class Researcher:
         for (name, _), page in zip(picks, pages):
             if page and urlsplit(page.url).hostname == host and page.url.rstrip("/") != home.url.rstrip("/"):
                 page.section = name
+                out.append(page)
+        return out
+
+    async def _deeper(self, home: Page, sections: list[Page]) -> list[Page]:
+        """One step further: the specific product, project, case-study and post pages the section pages link to.
+        Same site only, never a page already read, and the most specific (deepest) addresses first."""
+        host = urlsplit(home.url).hostname
+        seen = {p.url.split("#")[0].rstrip("/") for p in [home, *sections]}
+        candidates: list[tuple[int, int, str, str]] = []   # (-depth, order, url, parent section)
+        order = 0
+        for parent in sections:
+            for link in parent.links:
+                clean = link.split("#")[0].split("?")[0].rstrip("/")
+                path = urlsplit(clean).path
+                if (urlsplit(clean).hostname != host or clean in seen or not path.strip("/")
+                        or re.search(r"\.(?:png|jpe?g|gif|svg|pdf|zip|css|js)$", path, re.I)):
+                    continue
+                seen.add(clean)
+                candidates.append((-path.strip("/").count("/"), order, clean, parent.section))
+                order += 1
+        picks = [c for c in sorted(candidates)[:DEEP_PAGES]]
+        pages = await asyncio.gather(*(self._page(c[2]) for c in picks))
+        out = []
+        for (_, _, _, parent), page in zip(picks, pages):
+            if page and urlsplit(page.url).hostname == host and page.url.split("#")[0].rstrip("/") not in {
+                    p.url.split("#")[0].rstrip("/") for p in [home, *sections]}:
+                page.section = f"{parent} detail"
                 out.append(page)
         return out
 

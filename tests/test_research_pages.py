@@ -69,3 +69,23 @@ class ResearchTest(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+PRODUCT = """<html><body><p>Our products help farms of every size.</p>
+<a href="/products/weeder/field-trials">Field trials</a><a href="/products/weeder/pricing-plans">Pricing</a>
+<a href="https://other.example/products/x">Elsewhere</a><a href="/products/logo.png">Logo</a></body></html>"""
+TRIALS = "<html><body><p>The Weeder cut weeding time by 40 percent across 120 farms in Kano.</p></body></html>"
+
+
+class DeepResearchTest(unittest.IsolatedAsyncioTestCase):
+    async def test_follows_links_one_step_into_specific_pages_on_the_same_site(self):
+        home = HOME.replace('<a href="/products/weeder">Weeder</a>', '<a href="/products">Products</a>')
+        r = researcher({"acme.example/": home, "acme.example/about-us": ABOUT, "acme.example/products": PRODUCT,
+                        "acme.example/products/weeder/field-trials": TRIALS})
+        found = await r.read("https://acme.example/", None)
+        sections = [p.section for p in found.pages]
+        self.assertEqual(sections, ["home", "about", "product", "product detail"])
+        self.assertIn("40 percent across 120 farms", found.text)
+        urls = [p.url for p in found.pages]
+        self.assertFalse(any("other.example" in u or u.endswith(".png") for u in urls))
+        self.assertEqual(len(urls), len(set(urls)))   # no page is read twice
