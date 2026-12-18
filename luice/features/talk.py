@@ -25,14 +25,11 @@ def said(place: str, text: str) -> bool:
     return bool(parts) and all(p in text.lower() for p in parts)
 
 
-async def update(app: "Luice", t: "Turn", arg: str) -> list[str]:
-    if not arg.strip():
-        return [texts.UPDATE_ASK]
-    text = arg.strip()[:1500]
-    data = await app.chat.complete_json([{"role": "system", "content": prompts.UPDATE},
-                                         {"role": "user", "content": text}], temperature=0.1, max_tokens=500)
+def learn(app: "Luice", t: "Turn", data: dict, text: str) -> list[str]:
+    """Save the facts a model found in what the person wrote. Returns the fields that changed.
+    Where they live and whether they take remote work come from their own words, never from a guess,
+    and a link is kept only if they wrote it."""
     facts = {k: v for k, v in data.items() if k in FIELDS and k != "portfolio"}
-    # Where they live and whether they take remote work come from their words, never from a guess.
     if not (isinstance(facts.get("location"), str) and said(facts["location"], text)):
         facts.pop("location", None)
     stated = remote_preference(text)
@@ -40,15 +37,25 @@ async def update(app: "Luice", t: "Turn", arg: str) -> list[str]:
         facts.pop("remote_ok", None)
     else:
         facts["remote_ok"] = stated
-    link = find_portfolio(text)
     new = merge(t.profile, facts)
-    if link:
+    if link := find_portfolio(text):
         new = merge(new, {"portfolio": link}, allow_links=True)
     changed = [k for k in new if new[k] != t.profile.get(k)]
+    if changed:
+        app.store.update_profile(t.key, {k: new[k] for k in changed})
+        app.store.update_session(t.key, {"profile_text": None})
+    return changed
+
+
+async def update(app: "Luice", t: "Turn", arg: str) -> list[str]:
+    if not arg.strip():
+        return [texts.UPDATE_ASK]
+    text = arg.strip()[:1500]
+    data = await app.chat.complete_json([{"role": "system", "content": prompts.UPDATE},
+                                         {"role": "user", "content": text}], temperature=0.1, max_tokens=500)
+    changed = learn(app, t, data, text)
     if not changed:
         return [texts.UPDATE_NOTHING]
-    app.store.update_profile(t.key, {k: new[k] for k in changed})
-    app.store.update_session(t.key, {"profile_text": None})
     return [texts.UPDATE_LIST.format(fields=", ".join(LABELS.get(k, k) for k in changed)) + " " + texts.UPDATE_DONE]
 
 

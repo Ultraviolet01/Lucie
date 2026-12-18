@@ -48,8 +48,11 @@ async def find_jobs(app: "Luice", t: "Turn", query: str = "", *, more: bool = Fa
                     n: int = PER_SEARCH) -> tuple[list[str], list]:
     """(messages, picks). Numbers continue from the person's last search."""
     profile = t.profile
-    remote = True if re.search(r"\bremote\b", query, re.I) else (None if profile.get("remote_ok") else False)
-    near = None if remote or profile.get("remote_ok") else parse_place(str(profile.get("location") or ""))
+    local = re.search(r"\b(?:local|on-?site)\b", query, re.I) is not None
+    if local:
+        query = re.sub(r"\b(?:local|on-?site)\b", " ", query, flags=re.I).strip()
+    remote = True if re.search(r"\bremote\b", query, re.I) else (False if local or not profile.get("remote_ok") else None)
+    near = parse_place(str(profile.get("location") or "")) if (local or not (remote or profile.get("remote_ok"))) else None
     seen = set((app.store.session(t.key).get("seen") or []))
     picks = await search(app.board, app.chat, profile, query, n=n, remote=remote, near=near,
                          skip_ids=seen if more else None, max_age_days=app.settings.max_job_age_days)

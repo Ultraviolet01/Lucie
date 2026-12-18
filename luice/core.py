@@ -11,7 +11,7 @@ from . import commands, texts
 from .chat import ChatClient, ChatError
 from .config import Settings
 from .cv import CVError, read_cv
-from .features import account, checkins, files, jobs, onboarding, practice, talk, writing
+from .features import account, agent, checkins, files, jobs, onboarding, practice, talk, writing
 from .jobs.sources import Board
 from .limits import RateLimiter
 from .research.pages import Researcher
@@ -119,7 +119,7 @@ class Luice:
             return checked
         if commands.asks_for_last_list(t.text):
             return await jobs.last(self, t, "")
-        return await talk.talk(self, t)
+        return await agent.act(self, t)
 
     def greeting(self, t: Turn) -> str:
         first = str(t.profile.get("name") or "").split(" ")[0]
