@@ -46,6 +46,12 @@ class DocumentsTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(text, "I code well.")
         self.assertIn("these words, even inside a name (describe it instead): Nigeria", seen[0]["messages"][0]["content"])
 
+    async def test_no_placeholder_text_reaches_the_model(self):
+        for words in ([], ["Nigeria"]):
+            client, seen = chat("Hello.")
+            await Writer(client, words).proposal({}, "Job")
+            self.assertNotIn("{", seen[0]["messages"][0]["content"])
+
     async def test_profile_text(self):
         client, seen = chat("Headline: x")
         self.assertEqual(await Writer(client).profile_text({"name": "Ada", "skills": ["SQL"]}), "Headline: x")

@@ -20,15 +20,15 @@ class Writer:
         self.words = [w.strip() for w in forbidden_words or [] if w.strip()]
         self.forbidden = forbidden_pattern(self.words)
 
-    def _rules(self) -> str:
+    def _extra_rule(self) -> str:
         extra = (f"\n- Never write any of these words, even inside a name (describe it instead): {', '.join(self.words)}"
                  if self.words else "")
-        return prompts.RULES.format(extra=extra)
+        return extra
 
     async def draft(self, system: str, content: str, *, allowed_links: list[str], portfolio: str | None,
                     known_text: str = "") -> str:
         """Ask for text, retry once if a forbidden word slipped in, then enforce every rule in code."""
-        system = system.replace(prompts.RULES.format(extra=""), self._rules())
+        system = system.replace("{extra}", self._extra_rule())  # the rules text ends with this placeholder
         messages = [{"role": "system", "content": system}, {"role": "user", "content": content}]
         text = await self.chat.complete(messages, temperature=0.6, max_tokens=800)
         if self.forbidden and self.forbidden.search(text):
