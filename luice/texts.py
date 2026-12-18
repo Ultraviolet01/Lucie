@@ -27,7 +27,7 @@ MENU = (
     "- \"daily 08:00\": new matches every morning. \"daily off\" stops them\n\n"
     "**Startups and skills**\n"
     "- \"startups\": startups that announced bootstrapping, pre-seed or seed funding in the last 5 days, picked for your skills. "
-    "\"email 1\" writes to one of them\n"
+    "They are numbered S1, S2 ...: \"email s1\" writes to one of them\n"
     "- \"skills\": skills people in your field have that you could add\n"
     "- \"cvtips\": how to make your CV stronger. Send your CV and I'll review it\n\n"
     "**Writing to a job**\n"
@@ -150,7 +150,7 @@ NO_STARTUP_FIT = ("I found {n} startups that announced pre-seed or seed funding 
 STARTUPS_HEAD = "Startups that announced bootstrapping, pre-seed or seed funding in the last {days} days, picked for your skills:"
 STARTUPS_HEAD_ALL = "Startups that announced bootstrapping, pre-seed or seed funding in the last {days} days (not filtered for you):"
 STARTUPS_FOOTER = ("These come from news articles and I haven't verified them. Funding does not mean they are hiring, so the best way "
-                   "in is a cold email: send \"email 1\" (use the startup's number) and I'll read their website and write it. "
+                   "in is a cold email: send \"email s1\" (use the startup's number) and I'll read their website and write it. "
                    "\"startups more\" shows newer ones.")
 
 CV_REVIEW_HEAD = "Here is what I noticed in your CV."

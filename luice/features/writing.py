@@ -22,9 +22,9 @@ def opportunity_text(job) -> str:
 
 
 async def proposal(app: "Lucie", t: "Turn", arg: str) -> list[str]:
-    number = re.fullmatch(r"#?(\d+)", arg.strip())
+    number = re.fullmatch(r"#?(s?\d+)", arg.strip(), re.I)
     if number:
-        job = shown_job(t.session, number.group(1))
+        job = shown_job(t.session, number.group(1).lower())
         if not job:
             return [texts.PROPOSAL_UNKNOWN.format(n=number.group(1))]
         title, text, url = job.title[:80], opportunity_text(job), job.url
@@ -53,9 +53,9 @@ async def email(app: "Lucie", t: "Turn", arg: str) -> list[str]:
         return [texts.EMAIL_ASK]
     if app.researcher is None:
         return [texts.EMAIL_UNAVAILABLE]
-    if not re.fullmatch(r"#?\d+", parts[0]):
+    if not re.fullmatch(r"#?s?\d+", parts[0], re.I):
         return await email_for_company(app, t, arg)
-    number = parts[0].lstrip("#")
+    number = parts[0].lstrip("#").lower()
     job = shown_job(t.session, number)
     if not job:
         return [texts.PROPOSAL_UNKNOWN.format(n=number)]

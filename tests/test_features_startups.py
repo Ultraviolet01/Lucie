@@ -28,12 +28,12 @@ class StartupsTest(unittest.IsolatedAsyncioTestCase):
         out = await send(a, "startups")
         self.assertEqual(len(out), 1)
         self.assertIn("last 5 days", out[0])
-        self.assertIn("**Startup 1:", out[0])
+        self.assertIn("**Startup S1:", out[0])
         self.assertIn("Why you: Your SQL fits", out[0])
         self.assertIn("Read: https://news.example/", out[0])
         self.assertNotIn("Old Co", out[0])
         self.assertIn("does not mean they are hiring", out[0])
-        first = store.session("test:1")["shown"]["1"]
+        first = store.session("test:1")["shown"]["s1"]
         self.assertTrue(first["url"].startswith("https://news.example/"))
 
     async def test_nothing_fresh(self):
@@ -51,8 +51,8 @@ class StartupsTest(unittest.IsolatedAsyncioTestCase):
     async def test_all_skips_the_filter(self):
         a, _ = app([fund(1, "Acme"), fund(2, "Zed")])
         out = await send(a, "startups all")
-        self.assertIn("**Startup 1: Acme", out[0])
-        self.assertIn("**Startup 2: Zed", out[0])
+        self.assertIn("**Startup S1: Acme", out[0])
+        self.assertIn("**Startup S2: Zed", out[0])
         self.assertIn("not filtered for you", out[0])
 
     async def test_more_skips_ones_already_shown(self):
@@ -67,7 +67,7 @@ class StartupsTest(unittest.IsolatedAsyncioTestCase):
     async def test_a_startup_number_works_with_email(self):
         a, store = app([fund(1, "Acme")], json.dumps({"picks": [{"n": 1, "why": "x"}]}))
         await send(a, "startups")
-        out = await send(a, "email 1")
+        out = await send(a, "email s1")
         self.assertTrue(out)   # reaches the cold email path (no researcher here), not "unknown number"
         self.assertNotIn("don't have a job", out[0])
 
@@ -80,3 +80,21 @@ class FormatTest(unittest.TestCase):
         line = text.split("\n")[1]
         self.assertTrue(line.strip().endswith("..."))
         self.assertLess(len(line), 190)
+
+
+class NumberingTest(unittest.IsolatedAsyncioTestCase):
+    async def test_startups_have_their_own_numbers_after_a_job_search(self):
+        from tests.test_features_jobs import job
+        a, store = make([job(i) for i in range(1, 7)], json.dumps({"picks": [{"n": n, "why": "x"} for n in range(1, 7)]}),
+                        json.dumps({"picks": [{"n": 1, "why": "Fits"}]}))
+        a.funding = Board([Stub([fund(1, "Acme")])])
+        a.clock = lambda: TODAY
+        await send(a, "find 6")
+        out = await send(a, "startups")
+        self.assertIn("**Startup S1: Acme", out[0])
+        session = store.session("test:1")
+        self.assertEqual(session["counter"], 6)                       # job numbers untouched
+        self.assertEqual(session["shown"]["1"]["company"], "Co1")      # job 1 still job 1
+        self.assertEqual(session["shown"]["s1"]["company"], "Acme")
+        again = await send(a, "startups all")
+        self.assertIn("**Startup S1:", again[0])                      # numbers restart on every search

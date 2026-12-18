@@ -36,7 +36,7 @@ def remember(app: "Lucie", t: "Turn", picks, query: str = "", *, check_in: bool 
         shown[str(counter)] = {**pick.job.to_dict(), "why": pick.why}
         seen.append(pick.job.id)
         batch.append(counter)
-    for old in sorted(shown, key=int)[:-SHOWN_KEPT]:
+    for old in sorted((k for k in shown if k.isdigit()), key=int)[:-SHOWN_KEPT]:   # startups ("s1") are kept apart
         del shown[old]
     app.store.update_session(t.key, {"shown": shown, "seen": seen[-SEEN_KEPT:], "counter": counter,
                                      "last_batch": batch, "last_query": query})

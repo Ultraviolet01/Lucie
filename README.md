@@ -13,7 +13,7 @@ Telegram, so another chat app is a thin layer on top (see `luice/channels/telegr
 |---|---|
 | a name, a short introduction (or your CV as PDF/Word), your city | builds your profile |
 | `find`, `find junior data analyst`, `find 10`, `find more`, `last` | shows numbered jobs with a link and why each fits; `find more` shows only new ones; `last` shows the previous list again |
-| `startups`, `startups all`, `startups more` | startups that announced bootstrapping, pre-seed or seed funding in the last 5 days (read from news feeds, `FUNDING_FEEDS`), picked for your skills, each with the article link. Funding is not a job post, so use `email 1` to write to one |
+| `startups`, `startups all`, `startups more` | startups that announced bootstrapping, pre-seed or seed funding in the last 5 days (read from news feeds, `FUNDING_FEEDS`), picked for your skills, each with the article link. Funding is not a job post, so use `email s1` to write to one (startups are numbered S1, S2, apart from the job numbers) |
 | your CV (PDF/Word) | a review straight after it is read: skills people in your field have that you could add (counted from current listings when there are enough), skills you may already have but did not list, and how to make the CV stronger. `skills` and `cvtips` show them again |
 | `proposal 1` | writes an application for job 1 |
 | `email 1`, `email 1 acme.com`, `email Acme acme.com`, `email Acme` | reads the company's site, shows what it learned, writes a cold email. For a company that is not in a job list it asks for the site, or for a few lines about them |
