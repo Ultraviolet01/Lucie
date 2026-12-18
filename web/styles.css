@@ -554,3 +554,8 @@ h4,h5{font-weight:600;color:var(--ink-2)}
 
 /* The two call-to-action buttons are always the same size */
 @media (min-width:821px){.cta-row .btn{width:236px;flex:0 0 236px}}
+
+/* Longer headline: let it wrap on narrow screens */
+@media (max-width:820px){.hero-title{white-space:normal;font-size:44px}.hero-title span:first-child{text-wrap:balance}}
+@media (min-width:821px) and (max-width:1100px){.hero-title{font-size:68px}}
+html,body{overflow-x:clip}.band{overflow-x:clip}
