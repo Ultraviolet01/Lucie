@@ -94,3 +94,11 @@ PORTFOLIO_NONE_SET = "You haven't given me a portfolio link. Send \"portfolio ht
 PORTFOLIO_SAVED = "Saved. I'll use {link} in your proposals and emails."
 PORTFOLIO_DECLINED = "Okay, I'll say your CV is attached instead of linking a portfolio."
 PORTFOLIO_BAD = "That doesn't look like a web link. Send it like \"portfolio https://your-site.com\"."
+
+PRACTICE_KINDS_HELP = ("What would you like to practise?\n- \"practice interview\"\n- \"practice client\" (a client call)\n"
+                       "- \"practice salary\" (asking for fair pay)\n- \"practice networking\" (introducing yourself)\n\n"
+                       "I'll play the other side and give feedback after each answer. Send \"end\" to stop any time.")
+PRACTICE_START = "Practice mode: {kind}. Send \"end\" any time to stop and get a summary.\n\n"
+PRACTICE_BUSY = "You're in a practice session. Send \"end\" to finish it first, or just answer my question."
+PRACTICE_ENDED = "Practice ended. Send \"practice interview\" to go again, or \"find\" for jobs."
+PRACTICE_NOTHING = "Practice ended before any answers, so there's nothing to review. Send \"practice interview\" to try again."

@@ -10,7 +10,7 @@ from typing import Any, Awaitable, Callable
 from . import commands, texts
 from .chat import ChatClient, ChatError
 from .config import Settings
-from .features import account, jobs, onboarding, writing
+from .features import account, jobs, onboarding, practice, writing
 from .jobs.sources import Board
 from .limits import RateLimiter
 from .research.pages import Researcher
@@ -47,6 +47,7 @@ class Luice:
             "reset": account.reset, "profile": account.profile,
             "find": jobs.find, "daily": jobs.daily, "timezone": jobs.timezone, "applied": jobs.applied,
             "proposal": writing.proposal, "email": writing.email, "portfolio": writing.portfolio,
+            "practice": practice.start, "end": practice.end,
         }
 
     # -- entry points --------------------------------------------------------------------
@@ -86,6 +87,8 @@ class Luice:
         mode = t.session.get("mode", "new")
         if mode == "new" or name == "start" and mode == "onboarding" and not (t.session.get("answers") or {}).get("name"):
             return onboarding.start(self, t)
+        if mode == "practice":
+            return await practice.reply(self, t, name)
         if name == "start" and mode == "onboarding":
             return onboarding.resume(self, t)
         if mode == "onboarding":
