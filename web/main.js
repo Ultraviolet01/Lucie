@@ -136,7 +136,7 @@
   /* ---------- How it works: steps drive the "saved" card ---------- */
   var steps = $$(".step"), saved = $(".float-saved");
   var copy = [
-    ["Message read", "Lucie reads it the way you wrote it, Pidgin and all."],
+    ["Message read", "Lucie reads what you wrote and picks out your skills."],
     ["Profile saved", "Lucie will remember this for every match and proposal."],
     ["Matches ready", "Reply with a number and Lucie writes your proposal."]
   ];
