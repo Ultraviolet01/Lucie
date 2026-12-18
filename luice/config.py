@@ -59,6 +59,7 @@ class Settings:
     rate_per_day: int
     forbidden_words: tuple[str, ...]
     telegram_token: str = field(default="", repr=False)
+    daily_stagger_seconds: float = 1.0
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> "Settings":
@@ -100,4 +101,5 @@ class Settings:
             rate_per_day=int(get("RATE_LIMIT_PER_DAY", "300")),
             forbidden_words=tuple(w.strip() for w in get("LUICE_FORBIDDEN_WORDS").split(",") if w.strip()),
             telegram_token=get("TELEGRAM_BOT_TOKEN"),
+            daily_stagger_seconds=float(get("DAILY_STAGGER_SECONDS", "1")),
         )

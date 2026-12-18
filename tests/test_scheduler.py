@@ -30,7 +30,7 @@ class SchedulerTest(unittest.IsolatedAsyncioTestCase):
         async def send(channel, chat_id, replies):
             sent.append((channel, chat_id, replies))
 
-        return Scheduler(a, send, clock=clock, pause=0), store, sent
+        return Scheduler(a, send, clock=clock, pause=0, backoff=0), store, sent
 
     async def test_digest_sent_once_a_day_with_new_jobs_only(self):
         now = [at(8)]
@@ -78,7 +78,7 @@ class SchedulerTest(unittest.IsolatedAsyncioTestCase):
                 raise RuntimeError("network")
         s.send = flaky
         await s.tick()
-        self.assertEqual(sorted(calls), ["1", "2"])
+        self.assertEqual(sorted(set(calls)), ["1", "2"])
 
     async def test_old_messages_are_pruned(self):
         s, store, _ = self.setup([], lambda: at(12))
@@ -91,3 +91,38 @@ class SchedulerTest(unittest.IsolatedAsyncioTestCase):
         s, store, sent = self.setup([job(1)], lambda: at(8))
         store.update_session("test:1", {"mode": "onboarding"})
         self.assertEqual(await s.tick(), 0)
+
+
+class RetryTest(unittest.IsolatedAsyncioTestCase):
+    def setup(self, fail_times):
+        a, store = make([job(1), job(2)])
+        store.update_session("test:1", {"daily": "08:00"})
+        calls = []
+
+        async def send(channel, chat_id, replies):
+            calls.append(1)
+            if len(calls) <= fail_times:
+                raise RuntimeError("network")
+        return Scheduler(a, send, clock=lambda: at(8), pause=0, backoff=0), store, calls
+
+    async def test_a_flaky_send_is_retried_in_the_same_pass(self):
+        s, store, calls = self.setup(2)
+        self.assertEqual(await s.tick(), 1)
+        self.assertEqual(len(calls), 3)
+
+    async def test_failed_digest_gives_the_jobs_back_and_is_tried_again(self):
+        s, store, calls = self.setup(3)          # all 3 attempts of the first pass fail
+        self.assertEqual(await s.tick(), 0)
+        self.assertEqual(store.session("test:1").get("seen") or [], [])   # not marked as seen
+        self.assertIsNone(store.session("test:1").get("daily_sent"))
+        self.assertEqual(await s.tick(), 1)      # next pass delivers the same jobs
+        self.assertTrue(store.session("test:1")["seen"])
+
+    async def test_gives_up_for_the_day_after_repeated_failures(self):
+        s, store, calls = self.setup(99)
+        for _ in range(3):
+            await s.tick()
+        n = len(calls)
+        await s.tick()
+        self.assertEqual(len(calls), n)           # no fourth round
+        self.assertEqual(store.session("test:1")["daily_sent"], "2030-01-10")
