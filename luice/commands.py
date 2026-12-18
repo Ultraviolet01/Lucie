@@ -36,6 +36,8 @@ def parse(text: str) -> tuple[str, str] | None:
     text = (text or "").strip()
     if forget := FORGET_ME.match(text):
         return "reset", "confirm" if forget.group(1) else ""
+    if re.fullmatch(r"/reset_confirm(?:@\w+)?", text, re.I):
+        return "reset", "confirm"  # the tappable link in the reset question
     if button := button_text(text):
         text = button
     slash = text.startswith("/")

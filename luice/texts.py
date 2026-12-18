@@ -108,7 +108,9 @@ PRIVACY = (
     "- Send \"reset\" or \"forget me\" any time to delete everything I know about you."
 )
 
-RESET_ASK = "This deletes your profile, history and settings. Send \"{word} confirm\" to go ahead."
+RESET_ASK = ("This deletes your profile, history and settings, and nothing is deleted yet. "
+             "Tap /reset_confirm to go ahead, or ignore this message to keep everything. "
+             "(You can also send \"{word} confirm\".)")
 RESET_DONE = "Done. I've deleted everything I knew about you. Send \"start\" any time to begin again."
 TOO_FAST = "You're sending messages very fast. Please wait a minute and try again."
 EMPTY = "I can only read text and CVs (PDF or Word) for now. Send \"help\" to see what I can do."

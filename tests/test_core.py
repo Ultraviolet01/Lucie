@@ -85,6 +85,20 @@ class CoreTest(unittest.IsolatedAsyncioTestCase):
         self.assertIn("deleted everything", (await send(a, "forget me confirm"))[0])
         self.assertFalse(store.exists("test:1"))
 
+    async def test_tappable_reset_wipes_everything_and_start_begins_again(self):
+        a, store, _ = app()
+        store.ensure_user("test:1")
+        store.update_profile("test:1", {"name": "Moshood"})
+        store.update_session("test:1", {"mode": "ready", "shown": {"19": {}}, "counter": 23})
+        asked = await send(a, "/reset")
+        self.assertIn("/reset_confirm", asked[0])
+        self.assertEqual(store.profile("test:1")["name"], "Moshood")         # asking deletes nothing
+        self.assertIn("deleted everything", (await send(a, "/reset_confirm"))[0])
+        self.assertFalse(store.exists("test:1"))
+        out = await send(a, "/start")
+        self.assertTrue(out[0].startswith("Welcome!"))                       # a fresh start, no "Hi Moshood"
+        self.assertEqual(store.session("test:1").get("counter"), None)
+
     async def test_rate_limit_and_empty(self):
         a, _, _ = app()
         a.limiter.per_minute = 2
