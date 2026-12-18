@@ -70,3 +70,13 @@ class StartupsTest(unittest.IsolatedAsyncioTestCase):
         out = await send(a, "email 1")
         self.assertTrue(out)   # reaches the cold email path (no researcher here), not "unknown number"
         self.assertNotIn("don't have a job", out[0])
+
+
+class FormatTest(unittest.TestCase):
+    def test_a_long_description_is_cut_at_a_word(self):
+        from luice.features.startups import format_startup
+        from luice.jobs.search import Pick
+        text = format_startup(1, Pick(fund(1, "Acme", about="builds " + "tools for shops " * 30)))
+        line = text.split("\n")[1]
+        self.assertTrue(line.strip().endswith("..."))
+        self.assertLess(len(line), 190)

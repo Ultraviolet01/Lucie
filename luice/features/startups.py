@@ -30,7 +30,9 @@ def fit(job: Job, terms: list[str]) -> int:
 
 def format_startup(number: int, pick: Pick) -> str:
     j = pick.job
-    about = re.split(r"(?<=[.!?])\s", j.description.strip())[0][:160] if j.description else ""
+    about = re.split(r"(?<=[.!?])\s", j.description.strip())[0] if j.description else ""
+    if len(about) > 170:
+        about = about[:170].rsplit(" ", 1)[0] + "..."
     lines = [f"**Startup {number}: {j.company} ({j.title})**"]
     if about:
         lines.append(f"   {about}")
