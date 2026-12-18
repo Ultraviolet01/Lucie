@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from luice.core import Luice
+from luice.core import Lucie
 from luice.jobs.model import Job
 from tests.test_core import send
 from tests.test_features_jobs import job

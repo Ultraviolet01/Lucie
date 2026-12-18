@@ -1,4 +1,4 @@
-"""Luice's brain. It knows nothing about Telegram or WhatsApp: a channel passes text in and gets replies back."""
+"""Lucie's brain. It knows nothing about Telegram or WhatsApp: a channel passes text in and gets replies back."""
 from __future__ import annotations
 
 import asyncio
@@ -23,7 +23,7 @@ log = logging.getLogger(__name__)
 
 @dataclass
 class Turn:
-    """One incoming message and what Luice knew about the person when it arrived."""
+    """One incoming message and what Lucie knew about the person when it arrived."""
     key: str
     channel: str
     text: str
@@ -32,10 +32,10 @@ class Turn:
     session: dict[str, Any] = field(default_factory=dict)
 
 
-Handler = Callable[["Luice", Turn, str], Awaitable[list[str]]]
+Handler = Callable[["Lucie", Turn, str], Awaitable[list[str]]]
 
 
-class Luice:
+class Lucie:
     def __init__(self, store: Store, chat: ChatClient, settings: Settings, board: Board | None = None,
                  researcher: Researcher | None = None, clock: Callable[[], float] = time.time):
         self.store, self.chat, self.settings = store, chat, settings

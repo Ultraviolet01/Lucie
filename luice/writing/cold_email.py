@@ -1,7 +1,7 @@
-"""A cold email to a startup, written from what Luice read on the startup's own website.
+"""A cold email to a startup, written from what Lucie read on the startup's own website.
 
 Steps: study the research against the person's profile (a brief), show that brief to the person,
-then write the email from it. With nothing real to say about the company, Luice refuses rather than invent.
+then write the email from it. With nothing real to say about the company, Lucie refuses rather than invent.
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def _strings(value: Any, count: int, size: int = 220) -> list[str]:
 
 
 def clean_brief(data: dict[str, Any], known_text: str) -> dict[str, Any]:
-    """Keep only well-formed parts of the model's brief, without links or addresses Luice didn't read."""
+    """Keep only well-formed parts of the model's brief, without links or addresses Lucie didn't read."""
     if not isinstance(data, dict):
         return {}
     one = lambda v, n: re.sub(r"\s+", " ", str(v or "")).strip()[:n]  # noqa: E731
@@ -57,7 +57,7 @@ def brief_for_writer(b: dict[str, Any]) -> str:
 
 
 def brief_for_person(b: dict[str, Any], company: str, pages: int) -> str:
-    """What Luice learned about the startup and how the person's CV fits, shown before the email."""
+    """What Lucie learned about the startup and how the person's CV fits, shown before the email."""
     if not b:
         return ""
     lines = [f"What I learned about {company}" + (f" from {pages} page{'s' if pages != 1 else ''} of their site:"

@@ -1,4 +1,4 @@
-"""SQLite storage: who the users are, what Luice remembers about them, and recent chat.
+"""SQLite storage: who the users are, what Lucie remembers about them, and recent chat.
 
 One connection shared by the whole program, guarded by a lock. Every change is committed at once.
 Deleting a user removes everything stored about them.

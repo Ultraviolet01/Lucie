@@ -13,7 +13,7 @@ from . import checkins
 from .jobs import shown_job
 
 if TYPE_CHECKING:
-    from ..core import Luice, Turn
+    from ..core import Lucie, Turn
 
 
 def opportunity_text(job) -> str:
@@ -21,7 +21,7 @@ def opportunity_text(job) -> str:
             f"{job.description}").strip()
 
 
-async def proposal(app: "Luice", t: "Turn", arg: str) -> list[str]:
+async def proposal(app: "Lucie", t: "Turn", arg: str) -> list[str]:
     number = re.fullmatch(r"#?(\d+)", arg.strip())
     if number:
         job = shown_job(t.session, number.group(1))
@@ -47,7 +47,7 @@ def normalise_site(text: str) -> str | None:
     return url if is_web_link(url) else None
 
 
-async def email(app: "Luice", t: "Turn", arg: str) -> list[str]:
+async def email(app: "Lucie", t: "Turn", arg: str) -> list[str]:
     parts = arg.split(None, 1)
     if not parts:
         return [texts.EMAIL_ASK]
@@ -75,7 +75,7 @@ def split_company(arg: str) -> tuple[str, str | None]:
     return company[:80], site
 
 
-async def email_for_company(app: "Luice", t: "Turn", arg: str) -> list[str]:
+async def email_for_company(app: "Lucie", t: "Turn", arg: str) -> list[str]:
     """A cold email to a company the person names, not one of the numbered jobs."""
     company, site = split_company(arg)
     if len(company) < 2:
@@ -86,14 +86,14 @@ async def email_for_company(app: "Luice", t: "Turn", arg: str) -> list[str]:
     return [texts.EMAIL_SITE_ASK.format(company=company)]
 
 
-async def send_company_email(app: "Luice", t: "Turn", company: str, site: str | None, about: str) -> list[str]:
+async def send_company_email(app: "Lucie", t: "Turn", company: str, site: str | None, about: str) -> list[str]:
     research = await app.researcher.read(site, None) if site else await app.researcher.read(None, None)
     result = await write_cold_email(app.writer, t.profile, company, research, about)
     checkins.note_action(app, t.key, "cold email to", company, "")
     return result.messages
 
 
-async def email_answer(app: "Luice", t: "Turn") -> list[str]:
+async def email_answer(app: "Lucie", t: "Turn") -> list[str]:
     """The next answer in "email <company>": first the site, or "skip" and then a few lines about them."""
     pending = dict(t.session.get("pending") or {})
     company = pending.get("company") or "them"
@@ -114,7 +114,7 @@ async def email_answer(app: "Luice", t: "Turn") -> list[str]:
     return await send_company_email(app, t, company, None, t.text[:3000])
 
 
-async def portfolio(app: "Luice", t: "Turn", arg: str) -> list[str]:
+async def portfolio(app: "Lucie", t: "Turn", arg: str) -> list[str]:
     arg = arg.strip()
     if not arg:
         link = t.profile.get("portfolio")

@@ -3,7 +3,7 @@ import unittest
 
 from luice.chat import ChatClient
 from luice.config import Provider, Settings
-from luice.core import Luice
+from luice.core import Lucie
 from luice.store import Store
 from tests.test_writing_documents import chat
 
@@ -16,7 +16,7 @@ def app(*replies, clock=None):
     store = Store()
     settings = Settings.from_env({"LLM_1_API_KEY": "k", "LLM_1_BASE_URL": "https://p.example", "LLM_1_MODEL": "m"})
     kwargs = {"clock": clock} if clock else {}
-    return Luice(store, client, settings, **kwargs), store, seen
+    return Lucie(store, client, settings, **kwargs), store, seen
 
 
 async def send(a, text, who="1"):

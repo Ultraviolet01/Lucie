@@ -1,4 +1,4 @@
-"""Telegram: the thin layer between a chat app and `Luice.handle`."""
+"""Telegram: the thin layer between a chat app and `Lucie.handle`."""
 from __future__ import annotations
 
 import logging
@@ -10,7 +10,7 @@ from telegram.error import BadRequest, Forbidden, TelegramError
 from telegram.ext import Application, ContextTypes, MessageHandler, filters
 
 from .. import commands, texts
-from ..core import Luice
+from ..core import Lucie
 from ..cv import MAX_BYTES
 from ..scheduler import Undeliverable
 from .format import split, to_html
@@ -37,7 +37,7 @@ def _private(update: Update) -> bool:
     return bool(chat and chat.type == ChatType.PRIVATE and update.effective_message)
 
 
-def make_handlers(app: Luice):
+def make_handlers(app: Lucie):
     async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         if not _private(update):
             return
@@ -72,7 +72,7 @@ def make_handlers(app: Luice):
     return on_text, on_document, on_other, on_error
 
 
-def build(app: Luice, token: str) -> Application:
+def build(app: Lucie, token: str) -> Application:
     on_text, on_document, on_other, on_error = make_handlers(app)
     application = Application.builder().token(token).concurrent_updates(True).build()
     application.add_handler(MessageHandler(filters.TEXT, on_text))

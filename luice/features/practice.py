@@ -1,4 +1,4 @@
-"""Practice conversations: Luice plays the other side and gives feedback after each answer."""
+"""Practice conversations: Lucie plays the other side and gives feedback after each answer."""
 from __future__ import annotations
 
 import re
@@ -10,7 +10,7 @@ from ..rules import clean_dashes, remove_unknown_links
 from ..writing import prompts
 
 if TYPE_CHECKING:
-    from ..core import Luice, Turn
+    from ..core import Lucie, Turn
 
 ROUNDS = 6
 KEPT_TURNS = 12
@@ -33,10 +33,10 @@ def clean(text: str) -> str:
 
 
 def transcript(turns: list[dict]) -> str:
-    return "\n".join(f"Luice: {x['q']}\nPerson: {x['a']}" for x in turns if x.get("a"))
+    return "\n".join(f"Lucie: {x['q']}\nPerson: {x['a']}" for x in turns if x.get("a"))
 
 
-async def ask(app: "Luice", t: "Turn", state: dict, answer: str | None) -> str:
+async def ask(app: "Lucie", t: "Turn", state: dict, answer: str | None) -> str:
     n = len(state["turns"]) + (0 if answer is None else 1)
     system = (prompts.PRACTICE if answer is not None else prompts.PRACTICE_OPEN).format(
         role=prompts.PRACTICE_KINDS[state["kind"]], n=max(n, 1), total=ROUNDS)
@@ -50,7 +50,7 @@ async def ask(app: "Luice", t: "Turn", state: dict, answer: str | None) -> str:
     return clean(await app.chat.complete(messages, temperature=0.7, max_tokens=350))
 
 
-async def start(app: "Luice", t: "Turn", arg: str) -> list[str]:
+async def start(app: "Lucie", t: "Turn", arg: str) -> list[str]:
     kind = kind_of(arg)
     if not kind:
         return [texts.PRACTICE_KINDS_HELP]
@@ -61,7 +61,7 @@ async def start(app: "Luice", t: "Turn", arg: str) -> list[str]:
     return [texts.PRACTICE_START.format(kind=kind) + question]
 
 
-async def finish(app: "Luice", t: "Turn") -> list[str]:
+async def finish(app: "Lucie", t: "Turn") -> list[str]:
     state = t.session.get("practice") or {"turns": []}
     app.store.update_session(t.key, {"mode": "ready", "practice": None})
     done = transcript(state["turns"])
@@ -73,7 +73,7 @@ async def finish(app: "Luice", t: "Turn") -> list[str]:
     return [clean(summary), texts.PRACTICE_ENDED]
 
 
-async def reply(app: "Luice", t: "Turn", name: str) -> list[str]:
+async def reply(app: "Lucie", t: "Turn", name: str) -> list[str]:
     """A message while practising: `end` finishes, other commands wait, anything else is an answer."""
     if name == "end":
         return await finish(app, t)
@@ -93,6 +93,6 @@ async def reply(app: "Luice", t: "Turn", name: str) -> list[str]:
     return [question]
 
 
-async def end(app: "Luice", t: "Turn", arg: str) -> list[str]:
+async def end(app: "Lucie", t: "Turn", arg: str) -> list[str]:
     """`end` outside a practice session."""
     return [texts.PRACTICE_ENDED]

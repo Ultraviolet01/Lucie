@@ -1,4 +1,4 @@
-"""Check-ins: Luice asks, once a day at most, whether you applied to the jobs it sent or sent the proposal it wrote.
+"""Check-ins: Lucie asks, once a day at most, whether you applied to the jobs it sent or sent the proposal it wrote.
 
 What is waiting is kept in the session:
   followups.jobs    the last list of jobs shown ("Did you apply to any of these?")
@@ -15,7 +15,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from .. import texts
 
 if TYPE_CHECKING:
-    from ..core import Luice, Turn
+    from ..core import Lucie, Turn
 
 JOBS_AFTER = 20 * 3600       # ask about jobs the next day, not minutes later
 ACTION_AFTER = 24 * 3600
@@ -29,7 +29,7 @@ NO = re.compile(r"^(?:none|no|nope|nah|not yet|not really|not today|haven'?t|i h
 YES = re.compile(r"^(?:sent|yes|yep|yeah|done|i sent it|sent it|i did|applied|i applied)\b[\s.!]*", re.I)
 
 
-def zone(app: "Luice", session: dict) -> ZoneInfo:
+def zone(app: "Lucie", session: dict) -> ZoneInfo:
     for name in (str(session.get("timezone") or ""), app.settings.timezone, "UTC"):
         try:
             return ZoneInfo(name)
@@ -39,19 +39,19 @@ def zone(app: "Luice", session: dict) -> ZoneInfo:
 
 
 # -- noting what to ask about later -------------------------------------------------------------
-def note_jobs(app: "Luice", key: str, listing: list[dict[str, Any]]) -> None:
+def note_jobs(app: "Lucie", key: str, listing: list[dict[str, Any]]) -> None:
     now = app.clock()
     app.store.update_session(key, {"followups": {**(app.store.session(key).get("followups") or {}),
                                                  "jobs": {"at": now, "list": listing}}})
 
 
-def note_action(app: "Luice", key: str, what: str, label: str, job_id: str = "") -> None:
+def note_action(app: "Lucie", key: str, what: str, label: str, job_id: str = "") -> None:
     now = app.clock()
     app.store.update_session(key, {"followups": {**(app.store.session(key).get("followups") or {}),
                                                  "action": {"at": now, "what": what, "label": label, "id": job_id}}})
 
 
-def clear(app: "Luice", key: str, *parts: str) -> None:
+def clear(app: "Lucie", key: str, *parts: str) -> None:
     followups = dict(app.store.session(key).get("followups") or {})
     for part in parts:
         followups.pop(part, None)
@@ -82,7 +82,7 @@ def question_text(parts: dict[str, dict], name: str, standalone: bool) -> str:
     return (f"Hi {name}, quick check-in.\n\n" + text) if standalone and name else text
 
 
-def prepare(app: "Luice", key: str, now: float, *, in_digest: bool = False) -> tuple[str, dict] | None:
+def prepare(app: "Lucie", key: str, now: float, *, in_digest: bool = False) -> tuple[str, dict] | None:
     """(question, what it asked about) if one is due now, else None. Does not change anything."""
     session = app.store.session(key)
     if session.get("mode") != "ready":
@@ -116,7 +116,7 @@ def _near_digest(daily: str, local: dt.datetime) -> bool:
     return abs(local.hour * 60 + local.minute - (int(m.group(1)) * 60 + int(m.group(2)))) <= NEAR_DIGEST
 
 
-def confirm(app: "Luice", key: str, now: float, text: str, parts: dict[str, dict]) -> None:
+def confirm(app: "Lucie", key: str, now: float, text: str, parts: dict[str, dict]) -> None:
     """Record that the question went out, so it is not repeated today and the answer can be understood."""
     session = app.store.session(key)
     today = dt.datetime.fromtimestamp(now, zone(app, session)).date().isoformat()
@@ -126,7 +126,7 @@ def confirm(app: "Luice", key: str, now: float, text: str, parts: dict[str, dict
 
 
 # -- understanding the answer -----------------------------------------------------------------
-def answer(app: "Luice", t: "Turn") -> list[str] | None:
+def answer(app: "Lucie", t: "Turn") -> list[str] | None:
     """A short reply to a check-in question ("none", "sent"). None when the message is something else."""
     asked = t.session.get("asked")
     if not asked or t.now - asked.get("at", 0) > ANSWER_WINDOW or len(t.text.split()) > MAX_WORDS:

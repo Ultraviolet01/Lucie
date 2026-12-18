@@ -1,6 +1,6 @@
-"""What Luice says. Plain text with **bold** headings; each channel turns that into its own formatting."""
+"""What Lucie says. Plain text with **bold** headings; each channel turns that into its own formatting."""
 
-ASK_NAME = ("Hi, I'm Luice 👋 I help you turn what you've learned into real opportunities: a strong profile, "
+ASK_NAME = ("Hi, I'm Lucie 👋 I help you turn what you've learned into real opportunities: a strong profile, "
             "proposals that get replies, matching jobs with links, daily updates and interview practice.\n\n"
             "There's no sign-up, just a short chat. I remember what you tell me so I can help you properly. "
             "Send \"privacy\" to see what I keep, or \"reset\" to delete it all.\n\nWhat's your name?")

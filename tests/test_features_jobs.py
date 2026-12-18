@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from luice.core import Luice
+from luice.core import Lucie
 from luice.jobs.model import Job
 from luice.jobs.sources import Board, Source
 from tests.test_core import send
@@ -33,7 +33,7 @@ def make(jobs, *replies):
     store.update_profile("test:1", {"name": "Ada", "skills": ["python", "sql"], "roles": ["data analyst"],
                                      "location": "Lagos, Nigeria", "remote_ok": True})
     store.update_session("test:1", {"mode": "ready"})
-    return Luice(store, client, settings, board=Board([Stub(jobs)])), store
+    return Lucie(store, client, settings, board=Board([Stub(jobs)])), store
 
 
 class JobsFeatureTest(unittest.IsolatedAsyncioTestCase):

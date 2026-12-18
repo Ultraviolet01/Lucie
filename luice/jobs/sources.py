@@ -108,7 +108,7 @@ class Board:
 
     def __init__(self, sources: list[Source], http: httpx.AsyncClient | None = None):
         self.sources = sources
-        self._http = http or httpx.AsyncClient(timeout=30, headers={"User-Agent": "LuiceBot/0.1"})
+        self._http = http or httpx.AsyncClient(timeout=30, headers={"User-Agent": "LucieBot/0.1"})
         self._cache: dict[str, tuple[float, list[Job]]] = {}
         self._locks: dict[str, asyncio.Lock] = {}
         self.status: dict[str, str] = {}

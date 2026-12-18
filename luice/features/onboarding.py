@@ -10,7 +10,7 @@ from ..profile import find_portfolio, merge, parse_place, remote_preference
 from ..writing import prompts
 
 if TYPE_CHECKING:
-    from ..core import Luice, Turn
+    from ..core import Lucie, Turn
 
 STEPS = ("name", "intro", "place")
 
@@ -26,12 +26,12 @@ def question(step: str, name: str = "") -> str:
     return {"name": texts.ASK_NAME, "intro": texts.ASK_INTRO.format(name=name or "there"), "place": texts.ASK_PLACE}[step]
 
 
-def start(app: "Luice", t: "Turn") -> list[str]:
+def start(app: "Lucie", t: "Turn") -> list[str]:
     app.store.update_session(t.key, {"mode": "onboarding", "step": 0, "answers": {}})
     return [question("name")]
 
 
-def resume(app: "Luice", t: "Turn") -> list[str]:
+def resume(app: "Lucie", t: "Turn") -> list[str]:
     """/start in the middle of setting up: carry on from the next unanswered question."""
     answers = t.session.get("answers") or {}
     if not good_name(answers.get("name", "")):
@@ -41,7 +41,7 @@ def resume(app: "Luice", t: "Turn") -> list[str]:
     return [f"Hi {answers['name']}, welcome back! Let's pick up where we left off.\n\n{first[0].upper()}{first[1:]}"]
 
 
-async def answer(app: "Luice", t: "Turn") -> list[str]:
+async def answer(app: "Lucie", t: "Turn") -> list[str]:
     session, answers = t.session, dict(t.session.get("answers") or {})
     step = min(int(session.get("step", 0)), len(STEPS) - 1)
     name = answers.get("name", "")
@@ -67,7 +67,7 @@ async def answer(app: "Luice", t: "Turn") -> list[str]:
     return await finish(app, t, answers)
 
 
-async def extract(app: "Luice", answers: dict[str, str]) -> dict[str, Any]:
+async def extract(app: "Lucie", answers: dict[str, str]) -> dict[str, Any]:
     """Structured facts from the introduction. Location and remote preference come from what the person
     typed, never from the model."""
     intro = answers.get("intro", "")
@@ -91,7 +91,7 @@ async def extract(app: "Luice", answers: dict[str, str]) -> dict[str, Any]:
     return facts
 
 
-async def finish(app: "Luice", t: "Turn", answers: dict[str, str]) -> list[str]:
+async def finish(app: "Lucie", t: "Turn", answers: dict[str, str]) -> list[str]:
     facts = await extract(app, answers)
     profile = merge({}, facts)
     if link := find_portfolio(answers.get("intro", "")):
@@ -103,7 +103,7 @@ async def finish(app: "Luice", t: "Turn", answers: dict[str, str]) -> list[str]:
     return [texts.PROFILE_READY, text, texts.NEXT_STEPS]
 
 
-async def take_cv(app: "Luice", t: "Turn", text: str) -> list[str]:
+async def take_cv(app: "Lucie", t: "Turn", text: str) -> list[str]:
     """A CV sent during setup answers the introduction question."""
     answers = dict(t.session.get("answers") or {})
     step = int(t.session.get("step", 0))

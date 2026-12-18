@@ -17,7 +17,7 @@ from ..writing import prompts
 from . import account, jobs, practice, talk, writing
 
 if TYPE_CHECKING:
-    from ..core import Luice, Turn
+    from ..core import Lucie, Turn
 
 HISTORY = 8
 
@@ -35,7 +35,7 @@ def number_of(args: dict) -> str:
     return str(value) if isinstance(value, (int, str)) and str(value).isdigit() else ""
 
 
-async def run_action(app: "Luice", t: "Turn", action: str, args: dict[str, Any]) -> list[str]:
+async def run_action(app: "Lucie", t: "Turn", action: str, args: dict[str, Any]) -> list[str]:
     if action == "find_jobs":
         query = re.sub(r"\s+", " ", str(args.get("query") or "")).strip()[:100]
         mode = str(args.get("work_mode") or "").lower()
@@ -61,7 +61,7 @@ async def run_action(app: "Luice", t: "Turn", action: str, args: dict[str, Any])
     return []
 
 
-async def act(app: "Luice", t: "Turn") -> list[str]:
+async def act(app: "Lucie", t: "Turn") -> list[str]:
     asked = (t.session.get("asked") or {}).get("text") or "(none)"
     system = prompts.AGENT   # filled by replace: the JSON example in it contains braces
     for field, value in (("today", dt.date.fromtimestamp(t.now).isoformat()), ("profile", brief(t.profile)),

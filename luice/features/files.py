@@ -10,10 +10,10 @@ from ..writing import prompts
 from . import onboarding, talk
 
 if TYPE_CHECKING:
-    from ..core import Luice, Turn
+    from ..core import Lucie, Turn
 
 
-async def refresh(app: "Luice", t: "Turn", text: str) -> list[str]:
+async def refresh(app: "Lucie", t: "Turn", text: str) -> list[str]:
     """New facts from a CV, added to a profile that already exists. Name and place stay as the person gave them."""
     data = await app.chat.complete_json([{"role": "system", "content": prompts.EXTRACT},
                                          {"role": "user", "content": f"name: {t.profile.get('name', '')}\nintro: {text}"}],
@@ -31,7 +31,7 @@ async def refresh(app: "Luice", t: "Turn", text: str) -> list[str]:
     return [texts.CV_UPDATED.format(fields=", ".join(talk.LABELS.get(k, k) for k in changed))]
 
 
-async def receive(app: "Luice", t: "Turn", text: str) -> list[str]:
+async def receive(app: "Lucie", t: "Turn", text: str) -> list[str]:
     mode = t.session.get("mode", "new")
     if mode == "new":
         return onboarding.start(app, t)

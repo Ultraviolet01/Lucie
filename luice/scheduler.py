@@ -1,4 +1,4 @@
-"""Things Luice does on its own: the daily job digest and clearing old messages."""
+"""Things Lucie does on its own: the daily job digest and clearing old messages."""
 from __future__ import annotations
 
 import asyncio
@@ -9,7 +9,7 @@ from datetime import datetime
 from typing import Awaitable, Callable
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from .core import Luice
+from .core import Lucie
 from .features import checkins
 
 log = logging.getLogger(__name__)
@@ -47,7 +47,7 @@ def is_due(daily: str, local: datetime, last_sent: str | None) -> bool:
 
 
 class Scheduler:
-    def __init__(self, app: Luice, send: Sender, clock=time.time, pause: float | None = None, backoff: float = 2.0):
+    def __init__(self, app: Lucie, send: Sender, clock=time.time, pause: float | None = None, backoff: float = 2.0):
         self.app, self.send, self.clock, self.backoff = app, send, clock, backoff
         self.pause = app.settings.daily_stagger_seconds if pause is None else pause
         self._last_prune = 0.0

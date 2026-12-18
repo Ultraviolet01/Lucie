@@ -1,4 +1,4 @@
-"""What Luice knows about a person, and how new facts are folded in.
+"""What Lucie knows about a person, and how new facts are folded in.
 
 A profile is a plain dict. Only the fields below are ever kept, so a model reply or a user message
 can't add arbitrary keys. Lists (skills, roles) grow without duplicates; other fields are replaced.

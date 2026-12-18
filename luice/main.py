@@ -1,4 +1,4 @@
-"""Start Luice: `python -m luice` runs the Telegram bot, `python -m luice chat` talks to it in the terminal."""
+"""Start Lucie: `python -m luice` runs the Telegram bot, `python -m luice chat` talks to it in the terminal."""
 from __future__ import annotations
 
 import asyncio
@@ -11,7 +11,7 @@ from typing import Callable
 from . import checks
 from .chat import ChatClient
 from .config import Settings
-from .core import Luice
+from .core import Lucie
 from .jobs import build_board
 from .research.fetch import SafeFetcher
 from .research.pages import Researcher
@@ -22,7 +22,7 @@ log = logging.getLogger("luice")
 
 @dataclass
 class Parts:
-    luice: Luice
+    luice: Lucie
     chat: ChatClient
     fetcher: SafeFetcher
 
@@ -37,7 +37,7 @@ def build(settings: Settings) -> Parts:
     """Wire the pieces together."""
     chat = ChatClient(settings.providers, timeout=settings.llm_timeout)
     fetcher = SafeFetcher()
-    luice = Luice(Store(settings.db_path), chat, settings, board=build_board(settings), researcher=Researcher(fetcher))
+    luice = Lucie(Store(settings.db_path), chat, settings, board=build_board(settings), researcher=Researcher(fetcher))
     return Parts(luice, chat, fetcher)
 
 
@@ -78,10 +78,10 @@ async def run_telegram(settings: Settings) -> None:
         await application.updater.start_polling(drop_pending_updates=True)
         scheduler.start()
         startup = asyncio.create_task(run_checks(settings, parts))
-        log.info("Luice is running")
+        log.info("Lucie is running")
         await stop.wait()
     finally:
-        log.info("Luice is stopping")
+        log.info("Lucie is stopping")
         if startup:
             startup.cancel()
             await asyncio.gather(startup, return_exceptions=True)
@@ -95,10 +95,10 @@ async def run_telegram(settings: Settings) -> None:
 
 
 async def run_terminal(settings: Settings, read: Callable[[str], str] = input, write: Callable[[str], None] = print) -> None:
-    """Chat with Luice in the terminal, for trying it without a Telegram bot. Send "quit" to leave."""
+    """Chat with Lucie in the terminal, for trying it without a Telegram bot. Send "quit" to leave."""
     parts = build(settings)
     try:
-        write("Luice (terminal). Type 'quit' to leave.\n")
+        write("Lucie (terminal). Type 'quit' to leave.\n")
         while True:
             try:
                 line = await asyncio.to_thread(read, "> ")

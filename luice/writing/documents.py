@@ -1,4 +1,4 @@
-"""Documents Luice writes for a person: their profile text and proposals.
+"""Documents Lucie writes for a person: their profile text and proposals.
 
 The model drafts; code then enforces the rules (no dashes, no invented links, forbidden words,
 portfolio included), so a model slip never reaches the person.

@@ -1,8 +1,8 @@
-"""Checks run on everything Luice writes for a user (proposals, emails), after the model answers.
+"""Checks run on everything Lucie writes for a user (proposals, emails), after the model answers.
 
 A prompt can be ignored, so these rules are enforced in code:
 - no em or en dashes
-- no web or email addresses except ones Luice was given
+- no web or email addresses except ones Lucie was given
 - optional words that must never appear (set LUICE_FORBIDDEN_WORDS)
 - the user's portfolio link is included when they have one
 """

@@ -1,4 +1,4 @@
-"""Open a web page for Luice without letting a user aim the server at its own network.
+"""Open a web page for Lucie without letting a user aim the server at its own network.
 
 Addresses typed by users are untrusted. For every request, including each redirect:
 - only http and https, only ports 80 and 443, no user name or password in the address
@@ -44,7 +44,7 @@ class SafeFetcher:
                  transport: httpx.AsyncBaseTransport | None = None, timeout: float = 12):
         self._resolve = resolve or _resolve
         self._http = httpx.AsyncClient(timeout=timeout, transport=transport, follow_redirects=False,
-                                       headers={"User-Agent": "LuiceBot/0.1 (reads company sites for cover emails)"})
+                                       headers={"User-Agent": "LucieBot/0.1 (reads company sites for cover emails)"})
 
     async def aclose(self) -> None:
         await self._http.aclose()

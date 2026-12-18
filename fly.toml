@@ -1,4 +1,4 @@
-# Luice on Fly.io: one always-on machine running the Telegram bot (long polling, no web port).
+# Lucie on Fly.io: one always-on machine running the Telegram bot (long polling, no web port).
 # Change `app` to a name that is free on Fly, e.g. luice-yourname.
 app = "luice-bot"
 primary_region = "lhr"   # London, the closest region to West Africa that Fly offers. Others: fra, ams, iad.

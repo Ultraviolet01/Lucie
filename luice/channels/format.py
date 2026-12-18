@@ -1,4 +1,4 @@
-"""Turn Luice's plain text (with **bold** headings) into messages a chat app accepts."""
+"""Turn Lucie's plain text (with **bold** headings) into messages a chat app accepts."""
 from __future__ import annotations
 
 import html

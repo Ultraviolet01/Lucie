@@ -10,7 +10,7 @@ from ..rules import clean_dashes, remove_unknown_links
 from ..writing import prompts
 
 if TYPE_CHECKING:
-    from ..core import Luice, Turn
+    from ..core import Lucie, Turn
 
 HISTORY = 8
 LABELS = {"background": "background", "skills": "skills", "experience_level": "experience level",
@@ -25,7 +25,7 @@ def said(place: str, text: str) -> bool:
     return bool(parts) and all(p in text.lower() for p in parts)
 
 
-def learn(app: "Luice", t: "Turn", data: dict, text: str) -> list[str]:
+def learn(app: "Lucie", t: "Turn", data: dict, text: str) -> list[str]:
     """Save the facts a model found in what the person wrote. Returns the fields that changed.
     Where they live and whether they take remote work come from their own words, never from a guess,
     and a link is kept only if they wrote it."""
@@ -47,7 +47,7 @@ def learn(app: "Luice", t: "Turn", data: dict, text: str) -> list[str]:
     return changed
 
 
-async def update(app: "Luice", t: "Turn", arg: str) -> list[str]:
+async def update(app: "Lucie", t: "Turn", arg: str) -> list[str]:
     if not arg.strip():
         return [texts.UPDATE_ASK]
     text = arg.strip()[:1500]
@@ -59,7 +59,7 @@ async def update(app: "Luice", t: "Turn", arg: str) -> list[str]:
     return [texts.UPDATE_LIST.format(fields=", ".join(LABELS.get(k, k) for k in changed)) + " " + texts.UPDATE_DONE]
 
 
-async def talk(app: "Luice", t: "Turn") -> list[str]:
+async def talk(app: "Lucie", t: "Turn") -> list[str]:
     """A message that is not a command: answer it as a career coach who knows the person."""
     history = [m for m in app.store.recent_messages(t.key, HISTORY)]
     messages = [{"role": "system", "content": prompts.CHAT.format(profile=brief(t.profile))}, *history,

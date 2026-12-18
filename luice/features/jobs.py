@@ -12,7 +12,7 @@ from ..profile import parse_place
 from . import checkins
 
 if TYPE_CHECKING:
-    from ..core import Luice, Turn
+    from ..core import Lucie, Turn
 
 SHOWN_KEPT = 40      # job numbers remembered so "proposal 3" still works
 SEEN_KEPT = 400      # ids not shown again by "find more"
@@ -25,7 +25,7 @@ def shown_job(session: dict, number: str) -> Job | None:
     return Job.from_dict(data) if isinstance(data, dict) else None
 
 
-def remember(app: "Luice", t: "Turn", picks, query: str = "") -> None:
+def remember(app: "Lucie", t: "Turn", picks, query: str = "") -> None:
     """Number the jobs shown, and keep them so later commands can refer to them."""
     session = app.store.session(t.key)
     shown, seen = dict(session.get("shown") or {}), list(session.get("seen") or [])
@@ -44,7 +44,7 @@ def remember(app: "Luice", t: "Turn", picks, query: str = "") -> None:
                                      "company": shown[str(n)]["company"]} for n in batch])
 
 
-async def find_jobs(app: "Luice", t: "Turn", query: str = "", *, more: bool = False,
+async def find_jobs(app: "Lucie", t: "Turn", query: str = "", *, more: bool = False,
                     n: int = PER_SEARCH) -> tuple[list[str], list]:
     """(messages, picks). Numbers continue from the person's last search."""
     profile = t.profile
@@ -90,7 +90,7 @@ def parse_find(arg: str) -> tuple[int, str]:
     return max(1, min(int(m.group(1)), MAX_PER_SEARCH)), m.group(2).strip()
 
 
-async def find(app: "Luice", t: "Turn", arg: str) -> list[str]:
+async def find(app: "Lucie", t: "Turn", arg: str) -> list[str]:
     if app.board is None:
         return [texts.NO_BOARD]
     more = arg.lower() == "more"
@@ -100,7 +100,7 @@ async def find(app: "Luice", t: "Turn", arg: str) -> list[str]:
     return ([note] if note and picks else []) + messages
 
 
-async def last(app: "Luice", t: "Turn", arg: str) -> list[str]:
+async def last(app: "Lucie", t: "Turn", arg: str) -> list[str]:
     """Show the jobs from the last search again."""
     cards = []
     for number in t.session.get("last_batch") or []:
@@ -118,7 +118,7 @@ def valid_zone(name: str) -> str | None:
         return None
 
 
-async def timezone(app: "Luice", t: "Turn", arg: str) -> list[str]:
+async def timezone(app: "Lucie", t: "Turn", arg: str) -> list[str]:
     if not arg:
         return [texts.TZ_STATUS.format(zone=t.session.get("timezone") or app.settings.timezone)]
     if not (zone := valid_zone(arg)):
@@ -127,7 +127,7 @@ async def timezone(app: "Luice", t: "Turn", arg: str) -> list[str]:
     return [texts.TZ_SET.format(zone=zone)]
 
 
-async def daily(app: "Luice", t: "Turn", arg: str) -> list[str]:
+async def daily(app: "Lucie", t: "Turn", arg: str) -> list[str]:
     word = arg.strip().lower()
     if word in ("off", "stop", "no", "cancel"):
         app.store.update_session(t.key, {"daily": None})
@@ -150,7 +150,7 @@ async def daily(app: "Luice", t: "Turn", arg: str) -> list[str]:
     return [texts.DAILY_ON.format(time=at, zone=t.session.get("timezone") or app.settings.timezone)]
 
 
-async def applied(app: "Luice", t: "Turn", arg: str) -> list[str]:
+async def applied(app: "Lucie", t: "Turn", arg: str) -> list[str]:
     session = app.store.session(t.key)
     done = list(session.get("applied") or [])
     numbers = re.findall(r"\d+", arg)
@@ -176,7 +176,7 @@ async def applied(app: "Luice", t: "Turn", arg: str) -> list[str]:
     return ["\n".join(out)]
 
 
-async def place_answer(app: "Luice", t: "Turn") -> list[str]:
+async def place_answer(app: "Lucie", t: "Turn") -> list[str]:
     """Their answer to "where are you?": save it and run the search that was waiting."""
     pending = dict(t.session.get("pending") or {})
     city, country = parse_place(t.text)
