@@ -1,6 +1,69 @@
 # Luice
 
-A chat assistant, written from scratch. Status: early. Purpose and channels are still being decided;
-this repository currently holds the settings loader and the language-model client.
+Luice is an AI career assistant that lives in a chat app. It is for people who have just finished school or
+skills training and want their first opportunities: it remembers who you are, finds matching jobs, writes
+applications and cold emails, runs practice interviews and sends a daily list of new matches.
 
-Run the tests: `python -m unittest discover -s tests`
+Everything here was written from scratch. It talks to Telegram today; the core does not know anything about
+Telegram, so another chat app is a thin layer on top (see `luice/channels/telegram.py`).
+
+## What it does
+
+| You send | Luice does |
+|---|---|
+| a name, a short introduction (or your CV as PDF/Word), your city | builds your profile |
+| `find`, `find junior data analyst`, `find more` | shows up to 5 numbered jobs with a link and why each fits |
+| `proposal 1` | writes an application for job 1 |
+| `email 1` or `email 1 acme.com` | reads the company's site, shows what it learned, writes a cold email |
+| `portfolio https://...`, `no portfolio` | sets the one link Luice may put in your emails |
+| `applied 1`, `applied` | records and lists the jobs you applied to |
+| `daily 08:00`, `daily off`, `timezone Africa/Lagos` | daily new matches, in your own time zone |
+| `practice interview` (also `client`, `salary`, `networking`), `end` | a practice round with feedback after each answer |
+| `/update I also know React` | adds new facts to your profile |
+| `profile`, `profile redo` | shows or rewrites your tailored profile |
+| `privacy`, `reset` / `forget me` | explains what is kept, deletes everything |
+| anything else | a short career-coach answer that knows your profile |
+
+## Run it
+
+```bash
+python -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env        # fill in a model and, for Telegram, a bot token
+python -m luice chat        # talk to it in the terminal
+python -m luice             # run the Telegram bot (needs TELEGRAM_BOT_TOKEN)
+```
+
+Docker: `docker build -t luice .` then `docker run --env-file .env -v luice-data:/data luice`.
+
+Settings are in `.env.example`. The language model is any service with an OpenAI-style `/chat/completions`
+endpoint; list up to eight as `LLM_1_*` to `LLM_8_*` and Luice fails over to the next when one is busy or down.
+
+## Tests
+
+```bash
+python -m unittest discover -s tests
+```
+
+All tests run offline: HTTP is faked, and nothing needs a key.
+
+## How it is built
+
+- `luice/core.py` receives text (or a file) from a channel and returns replies. It limits message rate, handles one
+  message per person at a time, and routes to a feature in `luice/features/`.
+- `luice/commands.py` tells a command from an ordinary sentence. "find me a way to learn SQL?" is a conversation.
+- `luice/jobs/` gathers listings from many sources at once, caches them, matches whole words only, and lets the
+  model choose from the list by number. The model never writes a link or a job detail.
+- `luice/rules.py` enforces the rules in code on everything written for you: no dashes, no links except your
+  portfolio and the job's own, and an optional list of forbidden words.
+- `luice/research/` reads a company's website safely: only public addresses, the checked address is the one
+  connected to, redirects re-checked, small pages, HTML only.
+- `luice/cv.py` reads a CV once; the file and its text are not kept, only the profile built from it.
+- `luice/scheduler.py` sends the daily digest and deletes old messages.
+- `luice/store.py` is SQLite. Deleting a person removes everything stored about them.
+
+## Privacy
+
+Luice stores your profile, settings, the jobs it showed you and recent chat messages (deleted after
+`MESSAGE_RETENTION_DAYS`, default 30). Messages, profile and CV text are sent to the language model services you
+configure. Secrets are never logged and never shown in settings output.
