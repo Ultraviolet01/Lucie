@@ -54,6 +54,10 @@ class Settings:
     jsearch_api_key: str
     jsearch_daily_limit: int
     max_job_age_days: int
+    message_retention_days: int
+    rate_per_minute: int
+    rate_per_day: int
+    forbidden_words: tuple[str, ...]
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> "Settings":
@@ -90,4 +94,8 @@ class Settings:
             jsearch_api_key=get("JSEARCH_API_KEY"),
             jsearch_daily_limit=int(get("JSEARCH_DAILY_LIMIT", "6")),
             max_job_age_days=int(get("MAX_JOB_AGE_DAYS", "45")),
+            message_retention_days=int(get("MESSAGE_RETENTION_DAYS", "30")),
+            rate_per_minute=int(get("RATE_LIMIT_PER_MINUTE", "12")),
+            rate_per_day=int(get("RATE_LIMIT_PER_DAY", "300")),
+            forbidden_words=tuple(w.strip() for w in get("LUICE_FORBIDDEN_WORDS").split(",") if w.strip()),
         )
