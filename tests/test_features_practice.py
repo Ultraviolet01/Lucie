@@ -46,3 +46,14 @@ class PracticeTest(unittest.IsolatedAsyncioTestCase):
     async def test_end_outside_practice(self):
         a, _ = make([])
         self.assertIn("Practice ended", (await send(a, "end"))[0])
+
+
+class PracticePromptTests(unittest.TestCase):
+    def test_feedback_has_a_fixed_layout_and_no_invented_facts(self):
+        from luice.writing import prompts
+        text = prompts.PRACTICE
+        for label in ("Strong:", "Improve:", "Next question:"):
+            self.assertIn(label, text)
+        self.assertIn("Never suggest tools", text)
+        self.assertIn("not on your profile yet", text)
+        self.assertIn("{n}", text)   # still a template for the round number
