@@ -139,17 +139,17 @@
       <span class="pill">How it works</span>
       <h2 class="display"><span class="muted">You say it plainly.</span><em>Lucie does the rest.</em></h2>
       <ol class="steps">
-        <li class="step">
+        <li class="step" tabindex="0" role="button">
           <span class="step-icon"><svg><use href="#i-chat"/></svg></span>
           <span class="step-num">1</span>
           <div><h4><span class="d-only">1. </span>Say hi, tell it what you can do</h4><p>Type the way you talk. Pidgin, short notes, all fine.</p></div>
         </li>
-        <li class="step active">
+        <li class="step active" tabindex="0" role="button">
           <span class="step-icon strong"><svg><use href="#i-user"/></svg></span>
           <span class="step-num">2</span>
           <div><h4><span class="d-only">2. </span>Lucie builds your profile</h4><p><span class="d-only">It turns your notes into a clean profile it remembers forever.</span><span class="m-only">Your notes become a clean profile it remembers.</span></p></div>
         </li>
-        <li class="step">
+        <li class="step" tabindex="0" role="button">
           <span class="step-icon"><svg><use href="#i-search"/></svg></span>
           <span class="step-num">3</span>
           <div><h4><span class="d-only">3. </span>Get matches and proposals</h4><p><span class="d-only">Ask for jobs anytime. Reply with a number to get a tailored proposal.</span><span class="m-only">Ask anytime. Reply with a number for a proposal.</span></p></div>
@@ -172,8 +172,8 @@
         </div>
       </div>
       <div class="float-card float-saved">
-        <span class="pill">Profile saved</span>
-        <p>Lucie will remember this for every match and proposal.</p>
+        <span class="pill" data-saved-title>Profile saved</span>
+        <p data-saved-text>Lucie will remember this for every match and proposal.</p>
       </div>
       <span class="on-pill"><span class="dot dot-live"></span>On WhatsApp</span>
     </div>
@@ -184,11 +184,11 @@
 <section class="journey">
   <span class="pill">Every step of the way</span>
   <h2 class="display center"><span class="muted">Before, during and</span><em>after you apply.</em></h2>
-  <div class="stepper" aria-hidden="true">
-    <span class="node">1</span><span class="rail"></span><span class="node on">2</span><span class="rail"></span><span class="node">3</span>
+  <div class="stepper">
+    <button class="node" type="button" aria-label="Before">1</button><span class="rail"></span><button class="node on" type="button" aria-label="During">2</button><span class="rail"></span><button class="node" type="button" aria-label="After">3</button>
   </div>
   <div class="phases">
-    <article class="phase">
+    <article class="phase" tabindex="0">
       <span class="phase-tag">Before</span>
       <h3 class="display">Get ready to be found</h3>
       <div class="card phase-card">
@@ -196,7 +196,7 @@
         <div class="feat"><span class="feat-icon"><svg><use href="#i-pencil"/></svg></span><div><h5>Builds your profile</h5><p>A clean bio you can paste anywhere.</p></div></div>
       </div>
     </article>
-    <article class="phase on">
+    <article class="phase on" tabindex="0">
       <span class="phase-tag">During</span>
       <h3 class="display">Apply with confidence</h3>
       <div class="card phase-card">
@@ -204,7 +204,7 @@
         <div class="feat"><span class="feat-icon strong"><svg><use href="#i-file"/></svg></span><div><h5>Writes proposals</h5><p>Tailored to each brief, in your voice.</p></div></div>
       </div>
     </article>
-    <article class="phase">
+    <article class="phase" tabindex="0">
       <span class="phase-tag">After</span>
       <h3 class="display">Show up prepared</h3>
       <div class="card phase-card">
