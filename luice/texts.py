@@ -81,3 +81,16 @@ APPLIED_EMPTY = "You haven't told me about any applications yet. After you apply
 APPLIED_UNKNOWN = "I don't have a job {n} from your recent results. Send \"find\" to see jobs."
 APPLIED_OK = "Noted: {title} at {company}. Good luck! Send \"applied\" to see your list."
 APPLIED_HEAD = "Jobs you've applied to:"
+
+PROPOSAL_ASK = ("Which job? Send \"proposal 1\" with the job's number, or paste the job description after "
+                "\"proposal\" and I'll write to that.")
+PROPOSAL_UNKNOWN = "I don't have a job {n} from your recent results. Send \"find\" to see jobs, or paste the job description."
+PROPOSAL_TIPS_HEAD = "Your application for {title}:"
+EMAIL_ASK = ("Which job? Send \"email 1\" with the job's number. If you know the company's site, add it: \"email 1 acme.com\".")
+EMAIL_UNAVAILABLE = "Reading company websites isn't set up on my side yet."
+EMAIL_WORKING = "Reading about {company}, one moment..."
+PORTFOLIO_STATUS = "Your portfolio link: {link}. Change it with \"portfolio https://...\" or remove it with \"no portfolio\"."
+PORTFOLIO_NONE_SET = "You haven't given me a portfolio link. Send \"portfolio https://your-site.com\", or \"no portfolio\" and I'll say your CV is attached."
+PORTFOLIO_SAVED = "Saved. I'll use {link} in your proposals and emails."
+PORTFOLIO_DECLINED = "Okay, I'll say your CV is attached instead of linking a portfolio."
+PORTFOLIO_BAD = "That doesn't look like a web link. Send it like \"portfolio https://your-site.com\"."

@@ -10,7 +10,7 @@ from typing import Any
 
 TEXT_FIELDS = ("name", "background", "experience_level", "experience", "location", "goals")
 LIST_FIELDS = ("skills", "roles", "job_types", "keywords", "notes")
-FLAG_FIELDS = ("remote_ok",)
+FLAG_FIELDS = ("remote_ok", "portfolio_declined")
 LINK_FIELDS = ("portfolio",)  # set only from text the user wrote, never from a model
 FIELDS = TEXT_FIELDS + LIST_FIELDS + FLAG_FIELDS + LINK_FIELDS
 MAX_LIST_ITEMS = 40
