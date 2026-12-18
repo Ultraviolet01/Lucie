@@ -115,3 +115,5 @@ CV_UPDATED = "I've read your CV and updated your profile: {fields}. Send \"profi
 CV_NOTHING = "I read your CV but found nothing new to add to your profile."
 CV_NOT_ENOUGH = "I need a few more lines to work with. Send your CV as a PDF or Word file, or paste its text."
 CV_STORED = "[a CV file was sent; its text was read and not kept]"
+
+DAILY_HEAD = "Good morning{name}! Here are today's new matches."

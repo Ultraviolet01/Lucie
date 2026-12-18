@@ -79,6 +79,14 @@ class Store:
         """Same as update_profile, for the conversation state and settings."""
         return self._update(user_key, "session", changes)
 
+    def sessions_with(self, setting: str) -> list[tuple[str, dict[str, Any]]]:
+        """(user_key, session) for every user whose session has a value for `setting`."""
+        with self._lock:
+            rows = self._db.execute("SELECT user_key, session FROM users WHERE session LIKE ?",
+                                    (f'%"{setting}"%',)).fetchall()
+        found = [(r["user_key"], _as_dict(r["session"])) for r in rows]
+        return [(k, s) for k, s in found if s.get(setting)]
+
     def _read(self, user_key: str, column: str) -> dict[str, Any]:
         with self._lock:
             row = self._db.execute(f"SELECT {column} FROM users WHERE user_key = ?", (user_key,)).fetchone()

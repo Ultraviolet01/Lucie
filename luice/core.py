@@ -122,3 +122,26 @@ class Luice:
         return (f"{hello} What can I help you with today?\n\n- \"find\": jobs that match you\n- \"profile\": your tailored profile\n"
                 "- \"practice interview\": a mock interview\n- \"daily 08:00\": new matches every morning\n\n"
                 "Or just tell me what you need. Send \"help\" to see everything.")
+
+    # -- scheduled messages ----------------------------------------------------------------
+    async def digest(self, key: str) -> list[str]:
+        """Today's new matches for one person ([] when there is nothing new). Uses the same lock as chat, so it
+        never runs in the middle of a conversation."""
+        if self.board is None:
+            return []
+        async with self._locks.setdefault(key, asyncio.Lock()):
+            if not self.store.exists(key):
+                return []
+            profile, session = self.store.profile(key), self.store.session(key)
+            if session.get("mode") != "ready":
+                return []
+            turn = Turn(key, key.split(":", 1)[0], "", self.clock(), profile, session)
+            messages, picks = await jobs.find_jobs(self, turn, "", more=True)
+            if not picks:
+                return []
+            first = str(profile.get("name") or "").split(" ")[0]
+            replies = [texts.DAILY_HEAD.format(name=f" {first}" if first else ""), *messages]
+            if self.store.exists(key):
+                for reply in replies:
+                    self.store.add_message(key, "assistant", reply, turn.now)
+            return replies
