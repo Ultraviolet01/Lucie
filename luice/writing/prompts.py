@@ -114,9 +114,13 @@ PRACTICE_OPEN = PRACTICE + "\nThere is no answer yet. Say hello in one line and 
 
 PRACTICE_SUMMARY = STYLE + """
 
-A practice session just ended. Below are the questions and the person's answers. Give a short wrap-up:
+A practice session just ended. Below are the questions and the person's answers. Give a short wrap-up in this
+layout:
+"Score: N/10" as the first line (a whole number), then one short line saying why.
 "Strengths:" two or three lines starting with "- ", "To improve:" two or three lines starting with "- ",
-and "Next time try:" one line. Use only what is in the transcript. Under 140 words."""
+and "Next time try:" one line. Use only what is in the transcript.
+Score honestly from the answers alone: 1 to 3 is weak, 4 to 5 needs work, 6 to 7 is good, 8 to 9 is strong,
+10 is excellent. With only one or two answers, score what was shown. Under 170 words."""
 
 UPDATE = STYLE + """
 

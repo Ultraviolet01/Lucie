@@ -11,7 +11,7 @@ class PracticeTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_full_session_with_summary(self):
         a, store = make([], "Hello! Tell me about yourself.", "Good start. Why this role?",
-                        "Strengths:\n- clear \u2014 calm\nTo improve:\n- examples")
+                        "Score: 7/10\nClear and calm.\nStrengths:\n- clear \u2014 calm\nTo improve:\n- examples")
         out = await send(a, "practice interview")
         self.assertIn("Tell me about yourself", out[0])
         self.assertEqual(store.session("test:1")["mode"], "practice")
@@ -20,6 +20,7 @@ class PracticeTest(unittest.IsolatedAsyncioTestCase):
         summary = await send(a, "end")
         self.assertNotIn("\u2014", summary[0])
         self.assertIn("Strengths", summary[0])
+        self.assertTrue(summary[0].startswith("Score: 7/10"))
         self.assertEqual(store.session("test:1")["mode"], "ready")
         self.assertIsNone(store.session("test:1").get("practice"))
 
@@ -57,3 +58,27 @@ class PracticePromptTests(unittest.TestCase):
         self.assertIn("Never suggest tools", text)
         self.assertIn("not on your profile yet", text)
         self.assertIn("{n}", text)   # still a template for the round number
+
+
+class PracticeScoreTest(unittest.IsolatedAsyncioTestCase):
+    async def test_a_missing_score_is_asked_for_once(self):
+        a, _ = make([], "Q1?", "Feedback. Q2?", "Strengths:\n- clear", "Score: 6/10\nGood.\nStrengths:\n- clear")
+        await send(a, "practice interview")
+        await send(a, "my answer")
+        out = await send(a, "end")
+        self.assertTrue(out[0].startswith("Score: 6/10"))
+
+    async def test_no_score_is_ever_invented(self):
+        a, _ = make([], "Q1?", "Feedback. Q2?", "Strengths:\n- clear", "Strengths:\n- clear again")
+        await send(a, "practice interview")
+        await send(a, "my answer")
+        out = await send(a, "end")
+        self.assertNotRegex(out[0], r"\d\s*/\s*10")
+        self.assertIn("Strengths", out[0])
+
+    async def test_the_summary_still_arrives_if_the_second_ask_fails(self):
+        a, _ = make([], "Q1?", "Feedback. Q2?", "Strengths:\n- clear")   # nothing left for the retry
+        await send(a, "practice interview")
+        await send(a, "my answer")
+        out = await send(a, "end")
+        self.assertIn("Strengths", out[0])

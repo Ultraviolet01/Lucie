@@ -5,6 +5,7 @@ import re
 from typing import TYPE_CHECKING
 
 from .. import texts
+from ..chat import ChatError
 from ..profile import brief
 from ..rules import clean_dashes, remove_unknown_links
 from ..writing import prompts
@@ -26,6 +27,9 @@ def kind_of(arg: str) -> str | None:
         if word in WORDS:
             return WORDS[word]
     return None
+
+
+SCORE = re.compile(r"\bscore\s*:\s*(?:10|[0-9])\s*/\s*10\b", re.I)
 
 
 def clean(text: str) -> str:
@@ -67,9 +71,22 @@ async def finish(app: "Lucie", t: "Turn") -> list[str]:
     done = transcript(state["turns"])
     if not done:
         return [texts.PRACTICE_NOTHING]
-    summary = await app.chat.complete([{"role": "system", "content": prompts.PRACTICE_SUMMARY},
-                                       {"role": "user", "content": f"PERSON:\n{brief(t.profile)}\n\nTRANSCRIPT:\n{done}"}],
-                                      temperature=0.4, max_tokens=400)
+    messages = [{"role": "system", "content": prompts.PRACTICE_SUMMARY},
+                {"role": "user", "content": f"PERSON:\n{brief(t.profile)}\n\nTRANSCRIPT:\n{done}"}]
+    summary = await app.chat.complete(messages, temperature=0.4, max_tokens=450)
+    if not SCORE.search(summary):
+        # The score is part of the layout. Ask once more; if that fails too, send the wrap-up as it is rather than
+        # make up a number.
+        try:
+            again = await app.chat.complete(
+                messages + [{"role": "assistant", "content": summary},
+                            {"role": "user", "content": 'Add the first line "Score: N/10" (a whole number) and give the '
+                                                        "whole wrap-up again in the same layout."}],
+                temperature=0.2, max_tokens=450)
+            if SCORE.search(again):
+                summary = again
+        except ChatError:
+            pass
     return [clean(summary), texts.PRACTICE_ENDED]
 
 
