@@ -74,6 +74,7 @@ async def run_telegram(settings: Settings) -> None:
             pass
     try:
         await application.initialize()
+        await telegram.publish_menu(application)
         await application.start()
         await application.updater.start_polling(drop_pending_updates=True)
         scheduler.start()

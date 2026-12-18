@@ -101,7 +101,7 @@ async def publish_menu(application: Application) -> None:
 
 def build(app: Lucie, token: str) -> Application:
     on_text, on_document, on_other, on_error = make_handlers(app)
-    application = Application.builder().token(token).concurrent_updates(True).post_init(publish_menu).build()
+    application = Application.builder().token(token).concurrent_updates(True).build()
     application.add_handler(MessageHandler(filters.TEXT, on_text))
     application.add_handler(MessageHandler(filters.Document.ALL, on_document))
     application.add_handler(MessageHandler(filters.ALL & ~filters.StatusUpdate.ALL, on_other))
