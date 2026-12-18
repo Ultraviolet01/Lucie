@@ -48,7 +48,7 @@ machine, because the database is a file on that machine's volume.
 
 ```bash
 fly apps create luice-bot                      # use your own free name, and put it in fly.toml
-fly volumes create luice_data --size 1 --region jnb
+fly volumes create luice_data --size 1 --region lhr
 fly secrets set TELEGRAM_BOT_TOKEN=... LLM_1_API_KEY=... LLM_1_BASE_URL=... LLM_1_MODEL=... LLM_1_NAME=main
 fly deploy --ha=false
 fly logs                                       # look for "Luice is running"
