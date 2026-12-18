@@ -5,6 +5,7 @@ import httpx
 
 from ..config import Settings
 from .feeds import Jobicy, MyJobMag, RemoteOK, WeWorkRemotely
+from .funding import DEFAULT_FEEDS, parse_feeds
 from .hn import HackerNewsHiring
 from .searched import Himalayas, JSearch, Jooble
 from .sources import Arbeitnow, Board, Remotive, Source
@@ -34,3 +35,8 @@ def build_sources(settings: Settings) -> list[Source]:
 
 def build_board(settings: Settings, http: httpx.AsyncClient | None = None) -> Board:
     return Board(build_sources(settings), http)
+
+
+def build_funding_board(settings: Settings, http: httpx.AsyncClient | None = None) -> Board:
+    """The news feeds that report pre-seed, seed and bootstrapped startups."""
+    return Board(parse_feeds(settings.funding_feeds or DEFAULT_FEEDS), http)

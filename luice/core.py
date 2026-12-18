@@ -11,7 +11,7 @@ from . import commands, texts
 from .chat import ChatClient, ChatError
 from .config import Settings
 from .cv import CVError, read_cv
-from .features import account, agent, checkins, files, jobs, onboarding, practice, talk, writing
+from .features import account, agent, checkins, files, jobs, onboarding, practice, review, startups, talk, writing
 from .jobs.sources import Board
 from .limits import RateLimiter
 from .research.pages import Researcher
@@ -37,9 +37,10 @@ Handler = Callable[["Lucie", Turn, str], Awaitable[list[str]]]
 
 class Lucie:
     def __init__(self, store: Store, chat: ChatClient, settings: Settings, board: Board | None = None,
-                 researcher: Researcher | None = None, clock: Callable[[], float] = time.time):
+                 researcher: Researcher | None = None, funding: Board | None = None, clock: Callable[[], float] = time.time):
         self.store, self.chat, self.settings = store, chat, settings
         self.board, self.researcher, self.clock = board, researcher, clock
+        self.funding = funding
         self.writer = Writer(chat, list(settings.forbidden_words))
         self.limiter = RateLimiter(settings.rate_per_minute, settings.rate_per_day)
         self._locks: dict[str, asyncio.Lock] = {}
@@ -48,6 +49,7 @@ class Lucie:
             "reset": account.reset, "profile": account.profile,
             "find": jobs.find, "last": jobs.last, "daily": jobs.daily, "timezone": jobs.timezone, "applied": jobs.applied,
             "proposal": writing.proposal, "email": writing.email, "portfolio": writing.portfolio,
+            "startups": startups.startups, "skills": review.skills, "cvtips": review.cvtips,
             "practice": practice.start, "update": talk.update, "end": practice.end,
         }
 

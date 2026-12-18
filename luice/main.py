@@ -12,7 +12,7 @@ from . import checks
 from .chat import ChatClient
 from .config import Settings
 from .core import Lucie
-from .jobs import build_board
+from .jobs import build_board, build_funding_board
 from .research.fetch import SafeFetcher
 from .research.pages import Researcher
 from .store import Store
@@ -28,6 +28,8 @@ class Parts:
 
     async def close(self) -> None:
         await self.luice.board.aclose()
+        if self.luice.funding:
+            await self.luice.funding.aclose()
         await self.fetcher.aclose()
         await self.chat.aclose()
         self.luice.store.close()
@@ -37,7 +39,8 @@ def build(settings: Settings) -> Parts:
     """Wire the pieces together."""
     chat = ChatClient(settings.providers, timeout=settings.llm_timeout)
     fetcher = SafeFetcher()
-    luice = Lucie(Store(settings.db_path), chat, settings, board=build_board(settings), researcher=Researcher(fetcher))
+    luice = Lucie(Store(settings.db_path), chat, settings, board=build_board(settings),
+                  researcher=Researcher(fetcher), funding=build_funding_board(settings))
     return Parts(luice, chat, fetcher)
 
 
