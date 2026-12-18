@@ -1,4 +1,5 @@
 import json
+import datetime as _dt
 import unittest
 
 from luice.jobs.model import Job
@@ -6,6 +7,8 @@ from luice.jobs.sources import Board
 from tests.test_core import send
 from tests.test_features_files import LONG, make_pdf, send_file
 from tests.test_features_jobs import Stub, make
+
+TODAY = _dt.date.today().isoformat()
 
 REVIEW = json.dumps({
     "field": "Data analysis", "roles": ["data analyst"],
@@ -15,7 +18,7 @@ REVIEW = json.dumps({
 
 def listing(i, text):
     return Job(id=f"j{i}", title="Senior Data Analyst" if i % 2 else "Data Analyst", company=f"Co{i}", location="Remote",
-               url=f"https://jobs.example/{i}", source="stub", remote=True, description=text, posted="2099-01-01")
+               url=f"https://jobs.example/{i}", source="stub", remote=True, description=text, posted=TODAY)
 
 
 def with_listings(n, with_powerbi, *replies):

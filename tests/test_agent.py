@@ -33,7 +33,8 @@ class AgentTest(unittest.IsolatedAsyncioTestCase):
         out = await send(a, "I need something near me in data work")
         cards = [m for m in out if m.startswith("**Job")]
         self.assertEqual(len(cards), 1)
-        self.assertIn("On-site", cards[0])
+        self.assertNotIn("(Remote)", cards[0])   # not marked remote, but the board does not say on-site either
+        self.assertNotIn("(On-site)", cards[0])
 
     async def test_proposal_by_number_and_invented_numbers_are_refused(self):
         a, _ = make_writing(reply("On it.", "write_proposal", {"job_number": 1}), "Dear Acme, hello.")

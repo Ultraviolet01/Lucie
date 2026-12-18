@@ -12,7 +12,7 @@ from typing import Any
 from ..chat import ChatClient, ChatError
 from ..profile import brief, parse_place
 from .matching import rank, search_terms
-from .model import Job, dedupe, is_recent, job_key
+from .model import Job, dedupe, is_recent, job_key, workplace
 from .sources import Board, Query
 
 PICK_PROMPT = """You help a young job seeker choose opportunities. You get their profile and a numbered
@@ -90,8 +90,8 @@ async def search(board: Board, chat: ChatClient, profile: dict[str, Any], query:
 
 def format_pick(number: int, pick: Pick) -> str:
     j = pick.job
-    mode = "Remote" if j.remote else "On-site"
-    lines = [f"**Job {number}: {j.title[:80]} ({mode})**", f"   {j.company} · {j.location[:90]}"]
+    mode = workplace(j)
+    lines = [f"**Job {number}: {j.title[:80]}{f' ({mode})' if mode else ''}**", f"   {j.company} · {j.location[:90]}"]
     extra = " · ".join(x for x in (j.job_type, j.salary, f"posted {j.posted}" if j.posted else "") if x)
     if extra:
         lines.append(f"   {extra}")

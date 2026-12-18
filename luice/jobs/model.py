@@ -45,13 +45,31 @@ def is_web_link(url: str) -> bool:
     return bool(re.match(r"https?://[^\s]+$", url or ""))
 
 
+FUTURE_GRACE_DAYS = 2  # boards and time zones can put a listing a day or two ahead; more than that is a bad date
+
+
 def is_recent(job: Job, max_age_days: int, today: dt.date | None = None) -> bool:
-    """False only when the listing has a date and it is older than the limit."""
+    """False when the listing has a date and it is older than the limit or too far in the future.
+    A listing with no readable date is kept."""
     try:
         posted = dt.date.fromisoformat(job.posted[:10])
     except ValueError:
         return True
-    return ((today or dt.date.today()) - posted).days <= max_age_days
+    age = ((today or dt.date.today()) - posted).days
+    return -FUTURE_GRACE_DAYS <= age <= max_age_days
+
+
+def workplace(job: Job) -> str:
+    """'Remote', 'Hybrid', 'On-site', or '' when the listing does not say. A job that is not marked remote is
+    not necessarily on-site: it can be hybrid, or the board may simply not tell us."""
+    if job.remote:
+        return "Remote"
+    text = " ".join([job.title, job.location, job.job_type, *job.tags]).lower()
+    if "hybrid" in text:
+        return "Hybrid"
+    if re.search(r"\bon[\s-]?site\b|\bin[\s-]office\b", text):
+        return "On-site"
+    return ""
 
 
 def job_key(job: Job) -> str:

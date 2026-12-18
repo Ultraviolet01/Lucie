@@ -1,4 +1,5 @@
 import json
+import datetime as _dt
 import unittest
 
 from luice.core import Lucie
@@ -9,10 +10,12 @@ from tests.test_writing_documents import chat
 from luice.config import Settings
 from luice.store import Store
 
+TODAY = _dt.date.today().isoformat()
+
 
 def job(i, title="Data Analyst", remote=True, **kw):
     return Job(id=f"j{i}", title=title, company=f"Co{i}", location="Remote", url=f"https://jobs.example/{i}",
-               source="stub", remote=remote, description="python sql data analysis", posted="2099-01-01", **kw)
+               source="stub", remote=remote, description="python sql data analysis", posted=TODAY, **kw)
 
 
 class Stub(Source):
@@ -174,7 +177,7 @@ class NoRepeatsTest(unittest.IsolatedAsyncioTestCase):
         await send(a, "find")
         a.board = Board([Stub([Job(id="other-id", title="Data Analyst", company="Co1", location="Remote",
                                    url="https://other.example/1", source="other", remote=True,
-                                   description="python sql", posted="2099-01-01")])])
+                                   description="python sql", posted=TODAY)])])
         out = await send(a, "find")
         self.assertIn("No new matches", out[-1])
 
