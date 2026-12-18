@@ -59,7 +59,7 @@ class ResearchTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(found.site_pages), 1)
 
     async def test_find_site_by_company_name(self):
-        r = researcher({"jobs.example/1": "<html><body><p>We are hiring a designer.</p><a href='https://www.acmerobotics.example/'>Our site</a>"
+        r = researcher({"jobs.example/1": "<html><body><p>We are hiring a product designer to join the team.</p><a href='https://www.acmerobotics.example/'>Our site</a>"
                                           "<a href='https://linkedin.com/company/acme'>LinkedIn</a></body></html>"})
         self.assertEqual(await r.find_site("Acme Robotics Inc", "see acmerobotics.com for more"), "https://acmerobotics.com")
         self.assertEqual(await r.find_site("Acme Robotics", "", "https://jobs.example/1"), "https://acmerobotics.example")
