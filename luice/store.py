@@ -15,6 +15,7 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
     user_key   TEXT PRIMARY KEY,           -- "<channel>:<chat id>", e.g. "telegram:12345"
     profile    TEXT NOT NULL DEFAULT '{}', -- JSON object of remembered facts
+    session    TEXT NOT NULL DEFAULT '{}', -- JSON object: where the conversation is, settings, last results
     created_at REAL NOT NULL
 );
 CREATE TABLE IF NOT EXISTS messages (
@@ -28,6 +29,14 @@ CREATE INDEX IF NOT EXISTS messages_by_user ON messages(user_key, id);
 """
 
 MAX_MESSAGE_CHARS = 4000
+
+
+def _as_dict(raw: str) -> dict[str, Any]:
+    try:
+        value = json.loads(raw)
+    except (TypeError, ValueError):
+        return {}
+    return value if isinstance(value, dict) else {}
 
 
 class Store:
@@ -57,34 +66,37 @@ class Store:
             return self._db.execute("SELECT 1 FROM users WHERE user_key = ?", (user_key,)).fetchone() is not None
 
     def profile(self, user_key: str) -> dict[str, Any]:
-        with self._lock:
-            row = self._db.execute("SELECT profile FROM users WHERE user_key = ?", (user_key,)).fetchone()
-        if not row:
-            return {}
-        try:
-            value = json.loads(row["profile"])
-        except ValueError:
-            return {}
-        return value if isinstance(value, dict) else {}
+        return self._read(user_key, "profile")
+
+    def session(self, user_key: str) -> dict[str, Any]:
+        return self._read(user_key, "session")
 
     def update_profile(self, user_key: str, changes: dict[str, Any]) -> dict[str, Any]:
-        """Set the given keys (a None value removes a key) and return the new profile.
-        Read and write happen under one lock, so two updates can't overwrite each other."""
+        """Set the given keys (a None value removes a key) and return the new profile."""
+        return self._update(user_key, "profile", changes)
+
+    def update_session(self, user_key: str, changes: dict[str, Any]) -> dict[str, Any]:
+        """Same as update_profile, for the conversation state and settings."""
+        return self._update(user_key, "session", changes)
+
+    def _read(self, user_key: str, column: str) -> dict[str, Any]:
+        with self._lock:
+            row = self._db.execute(f"SELECT {column} FROM users WHERE user_key = ?", (user_key,)).fetchone()
+        return _as_dict(row[column]) if row else {}
+
+    def _update(self, user_key: str, column: str, changes: dict[str, Any]) -> dict[str, Any]:
+        """Read and write under one lock, so two updates can't overwrite each other."""
         with self._lock, self._db:
-            row = self._db.execute("SELECT profile FROM users WHERE user_key = ?", (user_key,)).fetchone()
+            row = self._db.execute(f"SELECT {column} FROM users WHERE user_key = ?", (user_key,)).fetchone()
             if not row:
                 return {}
-            try:
-                current = json.loads(row["profile"])
-            except ValueError:
-                current = {}
-            current = current if isinstance(current, dict) else {}
+            current = _as_dict(row[column])
             for key, value in changes.items():
                 if value is None:
                     current.pop(key, None)
                 else:
                     current[key] = value
-            self._db.execute("UPDATE users SET profile = ? WHERE user_key = ?",
+            self._db.execute(f"UPDATE users SET {column} = ? WHERE user_key = ?",
                              (json.dumps(current, ensure_ascii=False), user_key))
             return current
 

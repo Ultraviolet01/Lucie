@@ -15,6 +15,13 @@ class StoreTest(unittest.TestCase):
         self.assertEqual(self.s.update_profile("t:1", {"city": None, "age": 30}), {"name": "Ada", "age": 30})
         self.assertEqual(self.s.profile("t:1"), {"name": "Ada", "age": 30})
 
+    def test_session_is_separate_from_the_profile(self):
+        self.s.update_profile("t:1", {"name": "Ada"})
+        self.assertEqual(self.s.update_session("t:1", {"mode": "ready", "n": 1}), {"mode": "ready", "n": 1})
+        self.assertEqual(self.s.update_session("t:1", {"n": None}), {"mode": "ready"})
+        self.assertEqual(self.s.profile("t:1"), {"name": "Ada"})
+        self.assertEqual(self.s.update_session("t:9", {"a": 1}), {})
+
     def test_unknown_user_has_empty_profile_and_ignores_updates(self):
         self.assertEqual(self.s.profile("t:9"), {})
         self.assertEqual(self.s.update_profile("t:9", {"a": 1}), {})
