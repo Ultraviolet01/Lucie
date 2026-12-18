@@ -66,7 +66,7 @@ async def find_jobs(app: "Lucie", t: "Turn", query: str = "", *, more: bool = Fa
     start = int(app.store.session(t.key).get("counter") or 0)
     remember(app, t, picks, query)
     cards = [format_pick(start + i, p) for i, p in enumerate(picks, 1)]
-    return cards + [texts.JOBS_FOOTER], picks
+    return ["\n\n".join(cards + [texts.JOBS_FOOTER])], picks
 
 
 def not_applied_note(session: dict) -> str:

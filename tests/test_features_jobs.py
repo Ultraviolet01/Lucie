@@ -92,7 +92,14 @@ class FindExtrasTest(unittest.IsolatedAsyncioTestCase):
     async def test_find_ten_shows_ten(self):
         a, store = make([job(i) for i in range(1, 14)])
         out = await send(a, "find 10")
-        self.assertEqual(sum(1 for m in out if m.startswith("**Job")), 10)
+        self.assertEqual(sum(m.count("**Job") for m in out), 10)
+
+    async def test_five_jobs_and_the_note_arrive_as_one_message(self):
+        a, store = make([job(i) for i in range(1, 8)])
+        out = await send(a, "find")
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out[0].count("**Job"), 5)
+        self.assertIn("never pay", out[0])
 
     async def test_find_more_repeats_the_last_search(self):
         a, store = make([job(i, "Data Analyst") for i in range(1, 7)] + [job(i, "Nurse Assistant") for i in range(7, 12)])
