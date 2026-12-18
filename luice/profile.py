@@ -104,3 +104,27 @@ def remote_preference(answer: str) -> bool | None:
     if re.search(r"\b(?:yes|open|fine|happy|love|prefer)\b[^,.]*\bremote\b|\bremote\b[^,.]*\b(?:yes|ok|fine)\b|^remote$", low):
         return True
     return None
+
+
+PORTFOLIO_HOSTS = re.compile(r"github\.com|github\.io|gitlab\.com|behance\.net|dribbble\.com|vercel\.app|netlify\.app|"
+                             r"notion\.site|figma\.com|carrd\.co|wixsite\.com|framer\.|webflow\.io|about\.me|"
+                             r"substack\.com|hashnode\.dev|kaggle\.com", re.I)
+SOCIAL = re.compile(r"linkedin\.com|facebook\.com|instagram\.com|twitter\.com|(?:^|[/.])x\.com|tiktok\.com|wa\.me|"
+                    r"whatsapp\.com|t\.me|youtube\.com", re.I)
+
+
+def find_portfolio(text: str) -> str | None:
+    """A portfolio-style link the person wrote themselves (in a CV or message): GitHub, Behance, a hosted site,
+    or a link on a line that says portfolio or website. Never a social profile, never anything invented."""
+    from .rules import links_in
+    lines = (text or "").split("\n")
+    for by_host in (True, False):
+        for line in lines:
+            for url in links_in(line):
+                if SOCIAL.search(url):
+                    continue
+                if by_host and PORTFOLIO_HOSTS.search(url):
+                    return url if url.startswith("http") else "https://" + url
+                if not by_host and re.search(r"portfolio|website|personal site|my site|my work", line, re.I):
+                    return url if url.startswith("http") else "https://" + url
+    return None

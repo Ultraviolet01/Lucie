@@ -44,3 +44,13 @@ class PlaceTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PortfolioTest(unittest.TestCase):
+    def test_find_portfolio(self):
+        from luice.profile import find_portfolio
+        self.assertEqual(find_portfolio("I code. github.com/ada and linkedin.com/in/ada"), "https://github.com/ada")
+        self.assertEqual(find_portfolio("Portfolio: https://ada-designs.com"), "https://ada-designs.com")
+        self.assertIsNone(find_portfolio("Find me on linkedin.com/in/ada or https://t.me/ada"))
+        self.assertIsNone(find_portfolio("I studied at https://unilorin.edu.ng"))
+        self.assertIsNone(find_portfolio(""))
