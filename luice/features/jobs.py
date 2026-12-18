@@ -25,7 +25,7 @@ def shown_job(session: dict, number: str) -> Job | None:
     return Job.from_dict(data) if isinstance(data, dict) else None
 
 
-def remember(app: "Lucie", t: "Turn", picks, query: str = "") -> None:
+def remember(app: "Lucie", t: "Turn", picks, query: str = "", *, check_in: bool = True) -> None:
     """Number the jobs shown, and keep them so later commands can refer to them."""
     session = app.store.session(t.key)
     shown, seen = dict(session.get("shown") or {}), list(session.get("seen") or [])
@@ -40,7 +40,8 @@ def remember(app: "Lucie", t: "Turn", picks, query: str = "") -> None:
         del shown[old]
     app.store.update_session(t.key, {"shown": shown, "seen": seen[-SEEN_KEPT:], "counter": counter,
                                      "last_batch": batch, "last_query": query})
-    checkins.note_jobs(app, t.key, [{"n": n, "id": shown[str(n)]["id"], "title": shown[str(n)]["title"][:60],
+    if check_in:
+        checkins.note_jobs(app, t.key, [{"n": n, "id": shown[str(n)]["id"], "title": shown[str(n)]["title"][:60],
                                      "company": shown[str(n)]["company"]} for n in batch])
 
 

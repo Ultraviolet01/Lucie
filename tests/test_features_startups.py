@@ -1,0 +1,72 @@
+import json
+import unittest
+
+from luice.jobs.model import Job
+from luice.jobs.sources import Board
+from tests.test_core import send
+from tests.test_features_jobs import Stub, make
+
+TODAY = 1797552000   # 2026-12-18
+
+
+def fund(i, company, posted="2026-12-17", about="builds data tools for shops."):
+    return Job(id=f"funding:{i}", title="Seed, $1M", company=company, location="", url=f"https://news.example/{i}",
+               source="Tech News", job_type="Seed", posted=posted, description=f"{company} {about}")
+
+
+def app(items, *replies):
+    a, store = make([], *replies)
+    a.funding = Board([Stub(items)])
+    a.clock = lambda: TODAY
+    return a, store
+
+
+class StartupsTest(unittest.IsolatedAsyncioTestCase):
+    async def test_picks_fresh_startups_for_the_person_and_numbers_them(self):
+        items = [fund(1, "Acme"), fund(2, "Old Co", posted="2026-12-01"), fund(3, "Zed")]
+        a, store = app(items, json.dumps({"picks": [{"n": 1, "why": "Your SQL fits their data tools"}]}))
+        out = await send(a, "startups")
+        self.assertEqual(len(out), 1)
+        self.assertIn("last 5 days", out[0])
+        self.assertIn("**Startup 1:", out[0])
+        self.assertIn("Why you: Your SQL fits", out[0])
+        self.assertIn("Read: https://news.example/", out[0])
+        self.assertNotIn("Old Co", out[0])
+        self.assertIn("does not mean they are hiring", out[0])
+        first = store.session("test:1")["shown"]["1"]
+        self.assertTrue(first["url"].startswith("https://news.example/"))
+
+    async def test_nothing_fresh(self):
+        a, _ = app([fund(1, "Old", posted="2026-12-01")])
+        out = await send(a, "startups")
+        self.assertIn("didn't find any", out[0])
+        self.assertIn("last 5 days", out[0])
+
+    async def test_none_fit(self):
+        a, _ = app([fund(1, "Acme")], json.dumps({"picks": []}))
+        out = await send(a, "startups")
+        self.assertIn("none look like a close fit", out[0])
+        self.assertIn("startups all", out[0])
+
+    async def test_all_skips_the_filter(self):
+        a, _ = app([fund(1, "Acme"), fund(2, "Zed")])
+        out = await send(a, "startups all")
+        self.assertIn("**Startup 1: Acme", out[0])
+        self.assertIn("**Startup 2: Zed", out[0])
+        self.assertIn("not filtered for you", out[0])
+
+    async def test_more_skips_ones_already_shown(self):
+        a, _ = app([fund(1, "Acme"), fund(2, "Zed")], json.dumps({"picks": [{"n": 1, "why": "x"}]}))
+        await send(a, "startups all")
+        self.assertIn("all the new startups", (await send(a, "startups more"))[0])
+
+    async def test_no_feeds_configured(self):
+        a, _ = make([])
+        self.assertIn("can't read startup news", (await send(a, "startups"))[0])
+
+    async def test_a_startup_number_works_with_email(self):
+        a, store = app([fund(1, "Acme")], json.dumps({"picks": [{"n": 1, "why": "x"}]}))
+        await send(a, "startups")
+        out = await send(a, "email 1")
+        self.assertTrue(out)   # reaches the cold email path (no researcher here), not "unknown number"
+        self.assertNotIn("don't have a job", out[0])
