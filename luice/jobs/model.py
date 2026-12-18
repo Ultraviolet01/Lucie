@@ -54,6 +54,11 @@ def is_recent(job: Job, max_age_days: int, today: dt.date | None = None) -> bool
     return ((today or dt.date.today()) - posted).days <= max_age_days
 
 
+def job_key(job: Job) -> str:
+    """The same role by title and company, whichever board listed it. Used to remember what was already shown."""
+    return "k:" + "|".join(re.sub(r"\W+", " ", s.lower()).strip() for s in (job.title, job.company))
+
+
 def dedupe(jobs: list[Job]) -> list[Job]:
     """The same role on two boards (same title and company) is shown once; the first copy wins."""
     seen: set[tuple[str, str]] = set()

@@ -12,7 +12,7 @@ from typing import Any
 from ..chat import ChatClient, ChatError
 from ..profile import brief, parse_place
 from .matching import rank, search_terms
-from .model import Job, dedupe, is_recent
+from .model import Job, dedupe, is_recent, job_key
 from .sources import Board, Query
 
 PICK_PROMPT = """You help a young job seeker choose opportunities. You get their profile and a numbered
@@ -83,7 +83,7 @@ async def search(board: Board, chat: ChatClient, profile: dict[str, Any], query:
     found = await board.all_jobs(Query(tuple(terms), city, country))
     jobs = dedupe([j for j in found if is_recent(j, max_age_days)])
     if skip_ids:
-        jobs = [j for j in jobs if j.id not in skip_ids]
+        jobs = [j for j in jobs if j.id not in skip_ids and job_key(j) not in skip_ids]
     matches = rank(jobs, terms, profile, query, remote=remote, near=near)
     return await choose(chat, profile, matches, n, query)
 

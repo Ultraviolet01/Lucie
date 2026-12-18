@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .. import texts
-from ..jobs.model import Job
+from ..jobs.model import Job, job_key
 from ..jobs.search import Pick, format_pick, search
 from ..profile import parse_place
 from . import checkins
@@ -15,7 +15,7 @@ if TYPE_CHECKING:
     from ..core import Lucie, Turn
 
 SHOWN_KEPT = 40      # job numbers remembered so "proposal 3" still works
-SEEN_KEPT = 400      # ids not shown again by "find more"
+SEEN_KEPT = 800      # ids not shown again by "find more"
 PER_SEARCH = 5
 MAX_PER_SEARCH = 10
 
@@ -34,7 +34,7 @@ def remember(app: "Lucie", t: "Turn", picks, query: str = "", *, check_in: bool 
     for pick in picks:
         counter += 1
         shown[str(counter)] = {**pick.job.to_dict(), "why": pick.why}
-        seen.append(pick.job.id)
+        seen += [pick.job.id, job_key(pick.job)]
         batch.append(counter)
     for old in sorted((k for k in shown if k.isdigit()), key=int)[:-SHOWN_KEPT]:   # startups ("s1") are kept apart
         del shown[old]
@@ -61,9 +61,9 @@ async def find_jobs(app: "Lucie", t: "Turn", query: str = "", *, more: bool = Fa
         return [texts.PLACE_ASK], []
     seen = set((app.store.session(t.key).get("seen") or []))
     picks = await search(app.board, app.chat, profile, query, n=n, remote=remote, near=near,
-                         skip_ids=seen if more else None, max_age_days=app.settings.max_job_age_days)
+                         skip_ids=seen, max_age_days=app.settings.max_job_age_days)
     if not picks:
-        return [texts.NO_MORE if more else texts.NO_JOBS], []
+        return [texts.NO_MORE if (more or seen) else texts.NO_JOBS], []
     start = int(app.store.session(t.key).get("counter") or 0)
     remember(app, t, picks, query)
     cards = [format_pick(start + i, p) for i, p in enumerate(picks, 1)]

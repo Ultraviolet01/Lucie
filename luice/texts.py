@@ -69,7 +69,7 @@ BUSY = "Sorry, my AI brain is busy right now (free-tier limit). Please try again
 FAILED = "Sorry, something went wrong on my side. Please try again."
 
 NO_JOBS = "I couldn't find matching jobs right now. Try a more specific search, like \"find junior data analyst\", or check back later."
-NO_MORE = "No new matches since last time. Try \"find\" with a different search, like \"find remote design internship\"."
+NO_MORE = "No new matches since last time. Send \"last\" to see the last list again, or try \"find\" with a different search, like \"find remote design internship\"."
 SEARCHING = "Searching, one moment..."
 JOBS_FOOTER = ("Reply \"proposal 1\" for an application, \"email 1\" for a cold email to the company, "
                "or \"applied 1\" once you've applied. \"find more\" shows new matches.\n\n"

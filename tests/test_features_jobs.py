@@ -153,3 +153,32 @@ class PlaceQuestionTest(unittest.IsolatedAsyncioTestCase):
         await send(a, "find")
         self.assertIn("everything I can do", (await send(a, "help"))[0])
         self.assertEqual(store.session("test:1")["mode"], "ready")
+
+
+class NoRepeatsTest(unittest.IsolatedAsyncioTestCase):
+    async def test_a_second_find_does_not_show_the_same_jobs_again(self):
+        jobs = [job(i) for i in range(1, 7)]
+        pick = lambda *ns: json.dumps({"picks": [{"n": n, "why": "Fits"} for n in ns]})
+        a, store = make(jobs, pick(1, 2, 3), pick(1, 2, 3))
+        first = await send(a, "find")
+        second = await send(a, "find")
+        shown = [j["company"] for j in store.session("test:1")["shown"].values()]
+        self.assertEqual(len(shown), len(set(shown)))      # no company twice in what was numbered
+        cards = "".join(m for m in second if m.startswith("**Job"))
+        self.assertTrue(cards)
+        for old in ("Co1", "Co2", "Co3"):
+            self.assertNotIn(old, cards)
+
+    async def test_the_same_role_listed_under_another_id_is_not_shown_again(self):
+        a, store = make([job(1)], json.dumps({"picks": [{"n": 1, "why": "Fits"}]}))
+        await send(a, "find")
+        a.board = Board([Stub([Job(id="other-id", title="Data Analyst", company="Co1", location="Remote",
+                                   url="https://other.example/1", source="other", remote=True,
+                                   description="python sql", posted="2099-01-01")])])
+        out = await send(a, "find")
+        self.assertIn("No new matches", out[-1])
+
+    async def test_nothing_new_points_to_last(self):
+        a, _ = make([job(1)], json.dumps({"picks": [{"n": 1, "why": "x"}]}))
+        await send(a, "find")
+        self.assertIn("\"last\"", (await send(a, "find"))[-1])
