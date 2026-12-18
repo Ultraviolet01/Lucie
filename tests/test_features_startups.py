@@ -98,3 +98,15 @@ class NumberingTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(session["shown"]["s1"]["company"], "Acme")
         again = await send(a, "startups all")
         self.assertIn("**Startup S1:", again[0])                      # numbers restart on every search
+
+
+class MoreTest(unittest.IsolatedAsyncioTestCase):
+    async def test_more_after_startups_continues_startups_and_after_jobs_continues_jobs(self):
+        from tests.test_features_jobs import job
+        a, store = make([job(i) for i in range(1, 9)], json.dumps({"picks": [{"n": 1, "why": "x"}]}), "{}")
+        a.funding = Board([Stub([fund(1, "Acme"), fund(2, "Zed")])])
+        a.clock = lambda: TODAY
+        await send(a, "startups all")
+        self.assertIn("all the new startups", (await send(a, "more"))[0])     # not "No new matches" for jobs
+        await send(a, "find")
+        self.assertIn("**Job", (await send(a, "more"))[0])

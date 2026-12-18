@@ -39,7 +39,7 @@ def remember(app: "Lucie", t: "Turn", picks, query: str = "", *, check_in: bool 
     for old in sorted((k for k in shown if k.isdigit()), key=int)[:-SHOWN_KEPT]:   # startups ("s1") are kept apart
         del shown[old]
     app.store.update_session(t.key, {"shown": shown, "seen": seen[-SEEN_KEPT:], "counter": counter,
-                                     "last_batch": batch, "last_query": query})
+                                     "last_batch": batch, "last_query": query, "last_kind": "jobs"})
     if check_in:
         checkins.note_jobs(app, t.key, [{"n": n, "id": shown[str(n)]["id"], "title": shown[str(n)]["title"][:60],
                                      "company": shown[str(n)]["company"]} for n in batch])
@@ -95,6 +95,9 @@ async def find(app: "Lucie", t: "Turn", arg: str) -> list[str]:
     if app.board is None:
         return [texts.NO_BOARD]
     more = arg.lower() == "more"
+    if more and t.session.get("last_kind") == "startups":   # "more" continues the list they just saw
+        from .startups import startups
+        return await startups(app, t, "more")
     note = "" if more else not_applied_note(t.session)   # worked out before this search replaces the last list
     n, query = (PER_SEARCH, t.session.get("last_query") or "") if more else parse_find(arg)
     messages, picks = await find_jobs(app, t, query, more=more, n=n)

@@ -79,7 +79,7 @@ def remember(app: "Lucie", t: "Turn", picks: list[Pick]) -> None:
     for i, pick in enumerate(picks, 1):
         shown[f"s{i}"] = {**pick.job.to_dict(), "why": pick.why}
     seen = list(session.get("seen_startups") or []) + [p.job.id for p in picks]
-    app.store.update_session(t.key, {"shown": shown, "seen_startups": seen[-SEEN_KEPT:]})
+    app.store.update_session(t.key, {"shown": shown, "seen_startups": seen[-SEEN_KEPT:], "last_kind": "startups"})
 
 
 def _today(app: "Lucie"):
