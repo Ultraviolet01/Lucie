@@ -26,6 +26,19 @@ Telegram, so another chat app is a thin layer on top (see `luice/channels/telegr
 | `privacy`, `reset` / `forget me` | explains what is kept, deletes everything |
 | anything else | a career-coach answer that knows your profile. If you clearly ask ("I want a remote data job", "write one for the first job", "send me jobs at 7:30") it runs the matching command for you |
 
+### Proposal or email?
+
+| | `proposal 1` | `email 1` |
+|---|---|---|
+| For | a job someone has posted | a company, even one with no job posted (a startup you want to reach directly) |
+| Reads | the job listing text | the company's own website first (up to about a dozen pages) |
+| Writes | an application message, like a cover letter, 150 to 220 words | a short cold email that names their project and ties it to your skills |
+| Best when | you are applying to a listing | you want a startup to notice you |
+
+Both work with a startup from `startups` (`proposal s1`, `email s1`). Lucie never sends anything: you copy it and send it yourself.
+
+A new person's first message (`hi` or `/start`) starts with this list of commands and what each does, then Lucie introduces itself and asks for a name.
+
 Lucie also checks in, at most once a day and never at night or while you are chatting: "Did you apply to any of the jobs I sent you?" and "How did it go with your proposal?". Reply `applied 1`, `none`, `sent` or `not yet`.
 
 ## Run it
