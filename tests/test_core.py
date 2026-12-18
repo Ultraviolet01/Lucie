@@ -74,3 +74,16 @@ class CoreTest(unittest.IsolatedAsyncioTestCase):
         await send(a, "hi"); await send(a, "x")
         self.assertIn("very fast", (await send(a, "y"))[0])
         self.assertIn("only read text", (await send(a, "  ", who="2"))[0])
+
+
+class PrivacyNamesTest(unittest.IsolatedAsyncioTestCase):
+    async def test_privacy_names_the_ai_services_without_web_addresses(self):
+        from luice.features.account import providers
+        from types import SimpleNamespace as NS
+        app = NS(settings=NS(providers=[NS(name="groq", base_url="https://api.groq.com/openai/v1"),
+                                        NS(name="gemini", base_url="https://generativelanguage.googleapis.com/v1beta/openai"),
+                                        NS(name="Gemini", base_url="https://x")]))
+        text = providers(app)
+        self.assertEqual(text, "Groq and Gemini")
+        self.assertNotIn(".", text)
+        self.assertEqual(providers(NS(settings=NS(providers=[]))), "your configured AI service")

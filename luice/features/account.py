@@ -11,14 +11,15 @@ if TYPE_CHECKING:
 
 
 def providers(app: "Lucie") -> str:
-    hosts = []
+    """The names of the AI services, as plain words. Never web addresses: Telegram turns those into links."""
+    names = []
     for p in app.settings.providers:
-        host = re.sub(r"^https?://([^/]+).*$", r"\1", p.base_url)
-        if host not in hosts:
-            hosts.append(host)
-    if not hosts:
+        name = re.sub(r"[^A-Za-z0-9 _-]", "", p.name).strip().replace("_", " ").title()
+        if name and name not in names:
+            names.append(name)
+    if not names:
         return "your configured AI service"
-    return hosts[0] if len(hosts) == 1 else ", ".join(hosts[:-1]) + " and " + hosts[-1]
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
 
 async def help_(app: "Lucie", t: "Turn", arg: str) -> list[str]:
