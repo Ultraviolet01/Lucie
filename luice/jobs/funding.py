@@ -15,11 +15,9 @@ from .feeds import parse_xml, rss_date
 from .model import Job, strip_html
 from .sources import Source
 
-DEFAULT_FEEDS = ("TechCrunch|https://techcrunch.com/category/startups/feed/,"
-                 "Techpoint Africa|https://techpoint.africa/feed/,"
-                 "TechCabal|https://techcabal.com/feed/,"
-                 "Disrupt Africa|https://disrupt-africa.com/feed/,"
-                 "EU-Startups|https://www.eu-startups.com/feed/,"
+DEFAULT_FEEDS = ("TechCrunch startups|https://techcrunch.com/category/startups/feed/,"
+                 "TechCrunch venture|https://techcrunch.com/category/venture/feed/,"
+                 "TechCabal funding|https://techcabal.com/category/funding/feed/,"
                  "Tech.eu|https://tech.eu/feed/")
 WINDOW_DAYS = 5
 
@@ -29,6 +27,7 @@ VERB = re.compile(r"\b(?:raises?|raised|secures?|secured|lands?|landed|closes?|c
                   r"announces?|unveils?|launche[sd]?|receives?|wins|scores|picks up|completes?|banks|pockets|"
                   r"is bootstrapp\w+|bootstrapp\w+|emerges|debuts?|backed|kicks off|opens)\b", re.I)
 MONEY = re.compile(r"(?:[$€£₦]|USD |EUR |GBP |NGN )\s?\d[\d,.]*\s?(?:k|m|mn|bn|b|million|billion|thousand)?\b", re.I)
+FUND = re.compile(r"\bfunds?\b|\b(?:ventures?|capital|investors?|vc|partners|accelerator)\b", re.I)   # an investor, not a startup
 PREFIX = re.compile(r"^(?:exclusive|breaking|funding|just in|report|update|watch)\s*[:\-|]\s*", re.I)
 
 
@@ -58,7 +57,7 @@ def item_to_job(title: str, link: str, summary: str, published: str, source: str
     if not stage or LATER.search(title) or LATER.search(summary[:300]) or not published:
         return None
     company = company_of(title)
-    if not company:
+    if not company or FUND.search(company) or FUND.search(title.split(" to ")[0]):
         return None
     money = MONEY.search(text)
     label = stage + (f", {money.group(0).strip()}" if money else "")
@@ -78,7 +77,8 @@ class FundingFeed(Source):
         return f"funding:{self.url}"
 
     async def fetch(self, http: httpx.AsyncClient) -> list[Job]:
-        r = await http.get(self.url, headers={"Accept": "application/rss+xml, application/xml, text/xml"})
+        r = await http.get(self.url, follow_redirects=True,
+                           headers={"Accept": "application/rss+xml, application/xml, text/xml"})
         r.raise_for_status()
         if len(r.content) > 3_000_000:
             raise ValueError("feed too large")

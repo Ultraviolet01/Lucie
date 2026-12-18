@@ -40,6 +40,10 @@ class FundingTest(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(item_to_job("Foo raises seed", "https://n.example/f", "Follows its Series A", "2026-12-17", "TC"))
         self.assertIsNone(item_to_job("Acme raises seed", "https://n.example/a", "", "", "TC"))   # undated
 
+    def test_investors_and_funds_are_not_startups(self):
+        self.assertIsNone(item_to_job("Wonder Ventures raises $102M pre-seed fund", "https://n.example/w", "", "2026-12-17", "TC"))
+        self.assertIsNone(item_to_job("First Circle Capital closes $26 million fund for seed startups", "https://n.example/c", "", "2026-12-17", "TC"))
+
     def test_window_is_five_days(self):
         today = dt.date(2026, 12, 18)
         self.assertTrue(within(fund("2026-12-13"), 5, today))
