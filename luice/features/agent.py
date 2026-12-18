@@ -52,7 +52,8 @@ async def run_action(app: "Luice", t: "Turn", action: str, args: dict[str, Any])
         return await writing.proposal(app, t, str(args.get("job_text") or "")[:3000])
     if action == "write_email":
         site = str(args.get("website") or "").strip()
-        return await writing.email(app, t, f"{number_of(args)} {site}".strip())
+        who = number_of(args) or str(args.get("company") or "").strip()[:80]
+        return await writing.email(app, t, f"{who} {site}".strip())
     if action == "start_practice":
         return await practice.start(app, t, str(args.get("practice_type") or "interview"))
     if action == "set_daily":

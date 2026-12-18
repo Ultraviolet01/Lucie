@@ -49,10 +49,12 @@ def normalise_site(text: str) -> str | None:
 
 async def email(app: "Luice", t: "Turn", arg: str) -> list[str]:
     parts = arg.split(None, 1)
-    if not parts or not re.fullmatch(r"#?\d+", parts[0]):
+    if not parts:
         return [texts.EMAIL_ASK]
     if app.researcher is None:
         return [texts.EMAIL_UNAVAILABLE]
+    if not re.fullmatch(r"#?\d+", parts[0]):
+        return await email_for_company(app, t, arg)
     number = parts[0].lstrip("#")
     job = shown_job(t.session, number)
     if not job:
@@ -64,6 +66,52 @@ async def email(app: "Luice", t: "Turn", arg: str) -> list[str]:
                                     site_was_guessed=bool(site and not given), job_url=job.url)
     checkins.note_action(app, t.key, "cold email to", job.company, job.id)
     return result.messages
+
+
+def split_company(arg: str) -> tuple[str, str | None]:
+    """"Acme Robotics acme.com" -> ("Acme Robotics", "https://acme.com")."""
+    site = normalise_site(arg)
+    company = re.sub(r"\s+", " ", re.sub(r"https?://\S+|\b[\w-]+(?:\.[\w-]+)+\S*", " ", arg)).strip(" ,.-")
+    return company[:80], site
+
+
+async def email_for_company(app: "Luice", t: "Turn", arg: str) -> list[str]:
+    """A cold email to a company the person names, not one of the numbered jobs."""
+    company, site = split_company(arg)
+    if len(company) < 2:
+        return [texts.EMAIL_ASK]
+    if site:
+        return await send_company_email(app, t, company, site, "")
+    app.store.update_session(t.key, {"mode": "awaiting_email", "pending": {"company": company, "step": "site"}})
+    return [texts.EMAIL_SITE_ASK.format(company=company)]
+
+
+async def send_company_email(app: "Luice", t: "Turn", company: str, site: str | None, about: str) -> list[str]:
+    research = await app.researcher.read(site, None) if site else await app.researcher.read(None, None)
+    result = await write_cold_email(app.writer, t.profile, company, research, about)
+    checkins.note_action(app, t.key, "cold email to", company, "")
+    return result.messages
+
+
+async def email_answer(app: "Luice", t: "Turn") -> list[str]:
+    """The next answer in "email <company>": first the site, or "skip" and then a few lines about them."""
+    pending = dict(t.session.get("pending") or {})
+    company = pending.get("company") or "them"
+    word = t.text.strip().lower()
+    if pending.get("step") == "site" and word not in ("skip", "no", "dont know", "don't know", "idk"):
+        site = normalise_site(t.text)
+        if not site:
+            return [texts.EMAIL_SITE_ASK.format(company=company)]
+        app.store.update_session(t.key, {"mode": "ready", "pending": None})
+        return await send_company_email(app, t, company, site, "")
+    if pending.get("step") == "site":
+        pending["step"] = "about"
+        app.store.update_session(t.key, {"pending": pending})
+        return [texts.EMAIL_ABOUT_ASK.format(company=company)]
+    if len(t.text.split()) < 8:
+        return [texts.EMAIL_ABOUT_SHORT.format(company=company)]
+    app.store.update_session(t.key, {"mode": "ready", "pending": None})
+    return await send_company_email(app, t, company, None, t.text[:3000])
 
 
 async def portfolio(app: "Luice", t: "Turn", arg: str) -> list[str]:

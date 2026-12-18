@@ -53,6 +53,11 @@ async def find_jobs(app: "Luice", t: "Turn", query: str = "", *, more: bool = Fa
         query = re.sub(r"\b(?:local|on-?site)\b", " ", query, flags=re.I).strip()
     remote = True if re.search(r"\bremote\b", query, re.I) else (False if local or not profile.get("remote_ok") else None)
     near = parse_place(str(profile.get("location") or "")) if (local or not (remote or profile.get("remote_ok"))) else None
+    if near is not None and not any(near):
+        # The search needs a place and they never gave one: ask, then carry on with the same search.
+        app.store.update_session(t.key, {"mode": "awaiting_place",
+                                         "pending": {"query": query + (" local" if local else ""), "n": n, "more": more}})
+        return [texts.PLACE_ASK], []
     seen = set((app.store.session(t.key).get("seen") or []))
     picks = await search(app.board, app.chat, profile, query, n=n, remote=remote, near=near,
                          skip_ids=seen if more else None, max_age_days=app.settings.max_job_age_days)
@@ -169,3 +174,18 @@ async def applied(app: "Luice", t: "Turn", arg: str) -> list[str]:
     if any(texts.APPLIED_OK.split("{")[0] in line for line in out):
         checkins.clear(app, t.key, "jobs")
     return ["\n".join(out)]
+
+
+async def place_answer(app: "Luice", t: "Turn") -> list[str]:
+    """Their answer to "where are you?": save it and run the search that was waiting."""
+    pending = dict(t.session.get("pending") or {})
+    city, country = parse_place(t.text)
+    if len(t.text) > 60 or len(t.text.split()) > 6 or re.search(r"https?://|\d", t.text) or not (city or country):
+        return [texts.PLACE_BAD]
+    place = ", ".join(x for x in (city, country) if x)
+    app.store.update_profile(t.key, {"location": place})
+    app.store.update_session(t.key, {"mode": "ready", "pending": None})
+    t.profile = app.store.profile(t.key)
+    messages, _ = await find_jobs(app, t, str(pending.get("query") or ""), more=bool(pending.get("more")),
+                                  n=int(pending.get("n") or PER_SEARCH))
+    return [texts.PLACE_SAVED.format(place=place)] + messages

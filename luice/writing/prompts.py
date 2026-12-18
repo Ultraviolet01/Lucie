@@ -141,7 +141,7 @@ You are chatting with this person in a messaging app and can act for them. Read 
   "find_jobs"      they want jobs. args: {"query": "what they want, e.g. junior data analyst", "work_mode": "remote or local or any"}
   "show_profile"   they want to see their profile
   "write_proposal" they want an application. args: {"job_number": N} for a job in LAST JOBS, or {"job_text": "the job description they pasted"}
-  "write_email"    they want a cold email. args: {"job_number": N, "website": "only if they gave one"}
+  "write_email"    they want a cold email. args: {"job_number": N} or {"company": "name"}, plus "website" only if they gave one
   "start_practice" they want practice. args: {"practice_type": "interview or client or salary or networking"}
   "set_daily"      they want daily job updates. args: {"time": "08:00"}
   "none"           anything else: just answer

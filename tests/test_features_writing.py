@@ -49,7 +49,7 @@ class WritingFeatureTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_email_needs_a_number_and_a_researcher(self):
         a, _ = make()
-        self.assertIn("Which job?", (await send(a, "email"))[0])
+        self.assertIn("Which company?", (await send(a, "email"))[0])
         self.assertIn("isn't set up", (await send(a, "email 1"))[0])
 
     async def test_portfolio_set_decline_and_show(self):
@@ -65,3 +65,40 @@ class WritingFeatureTest(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(p["portfolio_declined"])
         await send(a, "portfolio ada.dev")
         self.assertNotIn("portfolio_declined", store.profile("test:1"))
+
+
+BRIEF = json.dumps({"what_they_do": "Farm robots", "needs": ["python"]})
+
+
+class CompanyEmailTest(unittest.IsolatedAsyncioTestCase):
+    async def test_company_and_site_in_one_message(self):
+        a, store = make(BRIEF, "Hello Acme team.", researcher_=researcher(PAGES))
+        out = "\n".join(await send(a, "email Acme Robotics acme.com"))
+        self.assertIn("Your cold email to Acme Robotics", out)
+        self.assertEqual(store.session("test:1")["mode"], "ready")
+
+    async def test_asks_for_the_site_then_writes(self):
+        a, store = make(BRIEF, "Hello Acme team.", researcher_=researcher(PAGES))
+        self.assertIn("What's Acme's website", (await send(a, "email Acme"))[0])
+        self.assertEqual(store.session("test:1")["mode"], "awaiting_email")
+        self.assertIn("What's Acme's website", (await send(a, "no idea what that is"))[0])   # not a link: asks again
+        out = "\n".join(await send(a, "acme.com"))
+        self.assertIn("Your cold email to Acme", out)
+        self.assertEqual(store.session("test:1")["mode"], "ready")
+
+    async def test_skip_then_paste_lines_about_them(self):
+        a, store = make(BRIEF, "Hello Acme team.", researcher_=researcher(PAGES))
+        await send(a, "email Acme")
+        self.assertIn("Paste a few lines", (await send(a, "skip"))[0])
+        self.assertIn("a bit short", (await send(a, "they build robots"))[0])
+        out = "\n".join(await send(a, "Acme builds farm robots in Kano and is hiring a junior python data analyst now"))
+        self.assertIn("Your cold email to Acme", out)
+
+    async def test_any_command_leaves_the_question(self):
+        a, store = make(researcher_=researcher(PAGES))
+        await send(a, "email Acme")
+        out = await send(a, "help")
+        self.assertIn("everything I can do", out[0])
+        self.assertEqual(store.session("test:1")["mode"], "ready")
+        await send(a, "email Acme")
+        self.assertIn("left that email", (await send(a, "cancel"))[0])

@@ -105,6 +105,13 @@ class Luice:
             return onboarding.start(self, t)
         if mode == "practice":
             return await practice.reply(self, t, name)
+        if mode in ("awaiting_email", "awaiting_place"):
+            if not name and not t.text.startswith("/"):
+                return await (writing.email_answer(self, t) if mode == "awaiting_email" else jobs.place_answer(self, t))
+            self.store.update_session(t.key, {"mode": "ready", "pending": None})   # any command leaves the question
+            t.session["mode"] = "ready"
+            if name == "cancel":
+                return [texts.EMAIL_LEFT + " " + texts.MENU]
         if name == "start" and mode == "onboarding":
             return onboarding.resume(self, t)
         if mode == "onboarding":

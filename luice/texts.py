@@ -87,7 +87,8 @@ PROPOSAL_ASK = ("Which job? Send \"proposal 1\" with the job's number, or paste 
                 "\"proposal\" and I'll write to that.")
 PROPOSAL_UNKNOWN = "I don't have a job {n} from your recent results. Send \"find\" to see jobs, or paste the job description."
 PROPOSAL_TIPS_HEAD = "Your application for {title}:"
-EMAIL_ASK = ("Which job? Send \"email 1\" with the job's number. If you know the company's site, add it: \"email 1 acme.com\".")
+EMAIL_ASK = ("Which company? Send \"email 1\" with a job's number, or a company's name and site: \"email Acme acme.com\". "
+             "If you know the site of a numbered job's company, add it: \"email 1 acme.com\".")
 EMAIL_UNAVAILABLE = "Reading company websites isn't set up on my side yet."
 EMAIL_WORKING = "Reading about {company}, one moment..."
 PORTFOLIO_STATUS = "Your portfolio link: {link}. Change it with \"portfolio https://...\" or remove it with \"no portfolio\"."
@@ -125,3 +126,13 @@ NO_LAST = "I haven't shown you any jobs yet. Send \"find\" to see some."
 
 CHECKIN_SENT = "Well done! I've noted it. Send \"find\" for more jobs, or \"practice interview\" to get ready for replies."
 CHECKIN_NO = "No problem, there's no rush. Send \"find\" whenever you want fresh jobs, or \"proposal 1\" to write to one of them."
+
+EMAIL_SITE_ASK = ("What's {company}'s website? Send the address (for example acme.com). If you don't know it, send \"skip\" and "
+                  "I'll ask you for a few lines about them instead.")
+EMAIL_ABOUT_ASK = ("No problem. Paste a few lines about {company}: what they do, or the job post. I'll write from that, and I "
+                   "won't add anything that isn't in it. Send \"cancel\" to stop.")
+EMAIL_ABOUT_SHORT = "That's a bit short. Paste a few more lines about {company}, or send \"cancel\"."
+EMAIL_LEFT = "Okay, I've left that email."
+PLACE_ASK = "To find jobs near you I need to know where you are. Which city and country are you in?"
+PLACE_BAD = "I couldn't tell where that is. Send it like \"Ilorin, Nigeria\", or \"cancel\"."
+PLACE_SAVED = "Thanks, I've saved {place}. Searching now..."

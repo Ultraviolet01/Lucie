@@ -119,3 +119,30 @@ class FindExtrasTest(unittest.IsolatedAsyncioTestCase):
         self.assertIn("haven't shown", (await send(a, "last"))[0])
         a2, _ = make([], "Sure.")
         self.assertEqual(await send(a2, "what was the last thing I should fix on my CV?"), ["Sure."])
+
+
+class PlaceQuestionTest(unittest.IsolatedAsyncioTestCase):
+    async def test_local_search_without_a_place_asks_then_searches(self):
+        a, store = make([job(1, remote=False)])
+        store.update_profile("test:1", {"location": None, "remote_ok": False})
+        out = await send(a, "find")
+        self.assertIn("which city and country", out[0].lower())
+        self.assertEqual(store.session("test:1")["mode"], "awaiting_place")
+        self.assertIn("couldn't tell", (await send(a, "I do not know where I am right now"))[0])
+        done = await send(a, "Remote, Nigeria")
+        self.assertEqual(store.profile("test:1")["location"], "Nigeria")
+        self.assertIn("Searching now", done[0])
+        self.assertEqual(store.session("test:1")["mode"], "ready")
+
+    async def test_remote_people_are_not_asked(self):
+        a, store = make([job(1)])
+        store.update_profile("test:1", {"location": None})
+        out = await send(a, "find")
+        self.assertTrue(out[0].startswith("**Job 1"))
+
+    async def test_a_command_cancels_the_place_question(self):
+        a, store = make([])
+        store.update_profile("test:1", {"location": None, "remote_ok": False})
+        await send(a, "find")
+        self.assertIn("everything I can do", (await send(a, "help"))[0])
+        self.assertEqual(store.session("test:1")["mode"], "ready")
