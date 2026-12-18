@@ -19,6 +19,9 @@ from .config import Provider
 log = logging.getLogger(__name__)
 
 
+REASONING_HEADROOM = 300
+
+
 class ChatError(RuntimeError):
     """Every provider failed. The message lists why, without URLs or keys."""
 
@@ -59,6 +62,11 @@ class ChatClient:
                                 "temperature": temperature, "max_tokens": max_tokens}
         if json_mode:
             body["response_format"] = {"type": "json_object"}
+        if "gpt-oss" in p.model.lower():
+            # A reasoning model spends tokens thinking before it writes: keep that short, and leave room for it,
+            # or a small limit is used up before any answer appears.
+            body["reasoning_effort"] = "low"
+            body["max_tokens"] = max_tokens + REASONING_HEADROOM
         for attempt in (1, 2):
             try:
                 r = await self._http.post(f"{p.base_url}/chat/completions", json=body,
@@ -70,6 +78,9 @@ class ChatClient:
                 raise _Skip(f"network error ({type(e).__name__})") from e
             if r.status_code == 400 and json_mode and "response_format" in body:
                 del body["response_format"]  # this model can't promise JSON; ask plainly
+                continue
+            if r.status_code == 400 and "reasoning_effort" in body:
+                del body["reasoning_effort"]  # this service doesn't take that setting
                 continue
             if r.status_code >= 500 and attempt == 1:
                 await asyncio.sleep(self.retry_delay)

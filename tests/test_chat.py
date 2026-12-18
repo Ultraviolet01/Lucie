@@ -1,3 +1,4 @@
+import json
 import unittest
 
 import httpx
@@ -88,3 +89,34 @@ class ParseTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReasoningModelTest(unittest.IsolatedAsyncioTestCase):
+    async def test_reasoning_models_are_asked_to_think_briefly_and_get_headroom(self):
+        seen = []
+
+        def handler(req):
+            seen.append(json.loads(req.content))
+            return httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}]})
+        for model in ("openai/gpt-oss-120b", "gemini-3.5-flash-lite"):
+            client = ChatClient([Provider("p", "https://p.example", "k", model)], retry_delay=0,
+                                transport=httpx.MockTransport(handler))
+            await client.complete([{"role": "user", "content": "hi"}], max_tokens=100)
+        self.assertEqual(seen[0]["reasoning_effort"], "low")
+        self.assertEqual(seen[0]["max_tokens"], 400)
+        self.assertNotIn("reasoning_effort", seen[1])
+        self.assertEqual(seen[1]["max_tokens"], 100)
+
+    async def test_a_service_that_rejects_the_setting_is_asked_again_without_it(self):
+        seen = []
+
+        def handler(req):
+            body = json.loads(req.content)
+            seen.append(body)
+            if "reasoning_effort" in body:
+                return httpx.Response(400)
+            return httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}]})
+        client = ChatClient([Provider("p", "https://p.example", "k", "x/gpt-oss-20b")], retry_delay=0,
+                            transport=httpx.MockTransport(handler))
+        self.assertEqual(await client.complete([{"role": "user", "content": "hi"}]), "ok")
+        self.assertEqual(len(seen), 2)

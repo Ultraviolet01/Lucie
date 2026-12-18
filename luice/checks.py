@@ -21,7 +21,7 @@ async def check_models(settings: Settings, transport=None) -> dict[str, bool]:
     for p in settings.providers:
         client = ChatClient([p], timeout=min(settings.llm_timeout, 20), retry_delay=0, transport=transport)
         try:
-            await client.complete([{"role": "user", "content": "Reply with the word ok."}], max_tokens=5)
+            await client.complete([{"role": "user", "content": "Reply with the word ok."}], max_tokens=30)
             results[p.name] = True
             log.info("AI check: %s (%s, %s): OK", p.name, host_of(p.base_url), p.model)
         except ChatError as e:
