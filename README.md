@@ -12,9 +12,9 @@ Telegram, so another chat app is a thin layer on top (see `luice/channels/telegr
 | You send | Luice does |
 |---|---|
 | a name, a short introduction (or your CV as PDF/Word), your city | builds your profile |
-| `find`, `find junior data analyst`, `find more` | shows up to 5 numbered jobs with a link and why each fits |
+| `find`, `find junior data analyst`, `find 10`, `find more`, `last` | shows numbered jobs with a link and why each fits; `find more` shows only new ones; `last` shows the previous list again |
 | `proposal 1` | writes an application for job 1 |
-| `email 1` or `email 1 acme.com` | reads the company's site, shows what it learned, writes a cold email |
+| `email 1`, `email 1 acme.com`, `email Acme acme.com`, `email Acme` | reads the company's site, shows what it learned, writes a cold email. For a company that is not in a job list it asks for the site, or for a few lines about them |
 | `portfolio https://...`, `no portfolio` | sets the one link Luice may put in your emails |
 | `applied 1`, `applied` | records and lists the jobs you applied to |
 | `daily 08:00`, `daily off`, `timezone Africa/Lagos` | daily new matches, in your own time zone |
@@ -22,7 +22,9 @@ Telegram, so another chat app is a thin layer on top (see `luice/channels/telegr
 | `/update I also know React` | adds new facts to your profile |
 | `profile`, `profile redo` | shows or rewrites your tailored profile |
 | `privacy`, `reset` / `forget me` | explains what is kept, deletes everything |
-| anything else | a short career-coach answer that knows your profile |
+| anything else | a career-coach answer that knows your profile. If you clearly ask ("I want a remote data job", "write one for the first job", "send me jobs at 7:30") it runs the matching command for you |
+
+Luice also checks in, at most once a day and never at night or while you are chatting: "Did you apply to any of the jobs I sent you?" and "How did it go with your proposal?". Reply `applied 1`, `none`, `sent` or `not yet`.
 
 ## Run it
 
@@ -75,7 +77,11 @@ All tests run offline: HTTP is faked, and nothing needs a key.
 - `luice/research/` reads a company's website safely: only public addresses, the checked address is the one
   connected to, redirects re-checked, small pages, HTML only.
 - `luice/cv.py` reads a CV once; the file and its text are not kept, only the profile built from it.
-- `luice/scheduler.py` sends the daily digest and deletes old messages.
+- `luice/scheduler.py` sends the daily digest (retried if Telegram fails, the jobs given back if it never arrives), the
+  check-ins, and deletes old messages.
+- `luice/features/agent.py` lets a free-form message trigger a command. The model can only pick from a short list of
+  actions and can't delete or reset anything.
+- `luice/checks.py` tests each model and job source at start-up and writes the result to the log.
 - `luice/store.py` is SQLite. Deleting a person removes everything stored about them.
 
 ## Privacy
