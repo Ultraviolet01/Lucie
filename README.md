@@ -80,8 +80,20 @@ fly deploy --image ghcr.io/ultraviolet01/luice:<commit-sha> --ha=false --app lui
 ```
 
 Add more models as `LLM_2_*`, `LLM_3_*` and other settings from `.env.example` with `fly secrets set`. Keys go in
-secrets only, never in `fly.toml`. Back up the volume with `fly volumes snapshots list`. Model names change often:
+secrets only, never in `fly.toml`. Model names change often:
 if the start-up log shows `AI check ... FAILED`, check the name against the provider's current model list.
+
+### Backups
+
+Fly takes snapshots of the volume automatically. To list them, and to restore one into a new volume (then point the
+machine at it), use:
+
+```bash
+fly volumes snapshots list <volume-id> --app luice-bot
+fly volumes create luice_data --snapshot-id <snapshot-id> --region lhr --app luice-bot
+```
+
+This restore has not been rehearsed yet, so try it once on a spare volume before you rely on it.
 
 ## Tests
 
