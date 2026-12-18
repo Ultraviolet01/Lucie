@@ -24,6 +24,11 @@ class Source:
     name = "source"
     ttl = 6 * 3600
 
+    @property
+    def key(self) -> str:
+        """What the cache is filed under. Sources of the same kind (one per company) override this."""
+        return self.name
+
     async def fetch(self, http: httpx.AsyncClient) -> list[Job]:
         raise NotImplementedError
 
@@ -80,20 +85,20 @@ class Board:
         self.status: dict[str, str] = {}
 
     async def _one(self, source: Source) -> list[Job]:
-        async with self._locks.setdefault(source.name, asyncio.Lock()):
-            hit = self._cache.get(source.name)
+        async with self._locks.setdefault(source.key, asyncio.Lock()):
+            hit = self._cache.get(source.key)
             if hit and time.monotonic() - hit[0] < source.ttl:
                 return hit[1]
             try:
                 jobs = [j for j in await source.fetch(self._http) if is_web_link(j.url)]
             except Exception as e:  # a board's outage or format change must not break the bot
-                self.status[source.name] = f"failed ({type(e).__name__})"
+                self.status[source.key] = f"failed ({type(e).__name__})"
                 log.warning("job source %s failed: %s", source.name, type(e).__name__)
                 return hit[1] if hit else []
-            self._cache[source.name] = (time.monotonic(), jobs)
+            self._cache[source.key] = (time.monotonic(), jobs)
             while len(self._cache) > MAX_CACHE_ENTRIES:
                 self._cache.pop(min(self._cache, key=lambda k: self._cache[k][0]))
-            self.status[source.name] = f"{len(jobs)} jobs"
+            self.status[source.key] = f"{len(jobs)} jobs"
             return jobs
 
     async def all_jobs(self) -> list[Job]:
