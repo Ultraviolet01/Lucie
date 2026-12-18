@@ -143,3 +143,31 @@ class SenderTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(bot.sent), 1)
         with self.assertRaises(Undeliverable):
             await tg.make_sender(FakeBot(Forbidden("blocked")))("telegram", "42", ["x"])
+
+
+class MenuTests(unittest.IsolatedAsyncioTestCase):
+    def test_every_menu_entry_is_a_command_lucie_understands(self):
+        from luice import commands
+        from luice.channels.telegram import MENU
+        for name, description in MENU:
+            self.assertTrue(commands.parse("/" + name), name)
+            self.assertTrue(0 < len(description) <= 256)
+            self.assertRegex(name, r"^[a-z0-9_]{1,32}$")
+
+    async def test_publishing_the_menu_sends_it_and_survives_errors(self):
+        from telegram.error import NetworkError
+        from luice.channels import telegram as tg
+
+        class Bot:
+            def __init__(self, fail=False): self.sent, self.fail = None, fail
+            async def set_my_commands(self, commands):
+                if self.fail: raise NetworkError("down")
+                self.sent = commands
+
+        class App:
+            def __init__(self, bot): self.bot = bot
+
+        ok = Bot()
+        await tg.publish_menu(App(ok))
+        self.assertEqual(ok.sent, tg.MENU)
+        await tg.publish_menu(App(Bot(fail=True)))   # no exception

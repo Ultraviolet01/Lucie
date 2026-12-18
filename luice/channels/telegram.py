@@ -72,9 +72,36 @@ def make_handlers(app: Lucie):
     return on_text, on_document, on_other, on_error
 
 
+# The list Telegram shows when someone types "/" or taps the menu button. Each one is understood by commands.parse.
+MENU = [
+    ("start", "Say hi and set up your profile"),
+    ("find", "Find jobs that match you"),
+    ("last", "Show the last list of jobs again"),
+    ("profile", "See what Lucie knows about you"),
+    ("proposal", "Write a proposal for a job, e.g. /proposal 1"),
+    ("email", "Write a cold email, e.g. /email 1"),
+    ("portfolio", "Write a portfolio blurb"),
+    ("practice", "Practise an interview or client call"),
+    ("daily", "Get matches every day, e.g. /daily 08:00"),
+    ("applied", "Mark jobs you applied to"),
+    ("timezone", "Set your time zone"),
+    ("privacy", "See what Lucie keeps"),
+    ("help", "See everything Lucie can do"),
+    ("reset", "Delete everything Lucie knows about you"),
+]
+
+
+async def publish_menu(application: Application) -> None:
+    """Tell Telegram about the commands. A failure here must not stop the bot."""
+    try:
+        await application.bot.set_my_commands(MENU)
+    except TelegramError as e:
+        log.warning("could not publish the command menu: %s", type(e).__name__)
+
+
 def build(app: Lucie, token: str) -> Application:
     on_text, on_document, on_other, on_error = make_handlers(app)
-    application = Application.builder().token(token).concurrent_updates(True).build()
+    application = Application.builder().token(token).concurrent_updates(True).post_init(publish_menu).build()
     application.add_handler(MessageHandler(filters.TEXT, on_text))
     application.add_handler(MessageHandler(filters.Document.ALL, on_document))
     application.add_handler(MessageHandler(filters.ALL & ~filters.StatusUpdate.ALL, on_other))
