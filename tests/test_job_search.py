@@ -74,12 +74,16 @@ class SearchTest(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(ok("2099-01-01"))
         self.assertFalse(ok("2026-11-01"))         # too old
         self.assertTrue(ok(""))                    # no date: kept
+        self.assertFalse(ok("2099-99-99"))         # looks like a date, is not one
+        self.assertFalse(ok("2026-13-45"))
+        self.assertTrue(ok("last week"))           # free text is not a date: kept
 
     def test_workplace_is_not_forced_to_on_site(self):
         self.assertEqual(workplace(job(1, "A")), "Remote")
         self.assertEqual(workplace(job(1, "Designer (Hybrid)", remote=False)), "Hybrid")
         self.assertEqual(workplace(job(1, "A", remote=False, location="Lagos, hybrid")), "Hybrid")
         self.assertEqual(workplace(job(1, "A", remote=False, job_type="On-site")), "On-site")
+        self.assertEqual(workplace(job(1, "A", remote=True, location="Lagos (Hybrid)")), "Hybrid")  # conflicting metadata
         self.assertEqual(workplace(job(1, "A", remote=False, location="Lagos, Nigeria")), "")
         text = format_pick(1, Pick(job(1, "Data Analyst", remote=False, location="Lagos, Nigeria"), ""))
         self.assertIn("**Job 1: Data Analyst**", text)     # no label when the listing does not say

@@ -49,12 +49,13 @@ FUTURE_GRACE_DAYS = 2  # boards and time zones can put a listing a day or two ah
 
 
 def is_recent(job: Job, max_age_days: int, today: dt.date | None = None) -> bool:
-    """False when the listing has a date and it is older than the limit or too far in the future.
-    A listing with no readable date is kept."""
+    """False when the listing has a date and it is older than the limit or too far in the future, or when it has
+    something shaped like a date that is not a real one. A listing with no date at all is kept."""
+    raw = (job.posted or "")[:10]
     try:
-        posted = dt.date.fromisoformat(job.posted[:10])
+        posted = dt.date.fromisoformat(raw)
     except ValueError:
-        return True
+        return not re.match(r"\d{4}-\d{2}-\d{2}", raw)  # "2099-99-99" looks like a date but is not one: drop it
     age = ((today or dt.date.today()) - posted).days
     return -FUTURE_GRACE_DAYS <= age <= max_age_days
 
@@ -62,11 +63,11 @@ def is_recent(job: Job, max_age_days: int, today: dt.date | None = None) -> bool
 def workplace(job: Job) -> str:
     """'Remote', 'Hybrid', 'On-site', or '' when the listing does not say. A job that is not marked remote is
     not necessarily on-site: it can be hybrid, or the board may simply not tell us."""
-    if job.remote:
-        return "Remote"
     text = " ".join([job.title, job.location, job.job_type, *job.tags]).lower()
     if "hybrid" in text:
-        return "Hybrid"
+        return "Hybrid"  # the listing's own words win over a board's blanket remote flag
+    if job.remote:
+        return "Remote"
     if re.search(r"\bon[\s-]?site\b|\bin[\s-]office\b", text):
         return "On-site"
     return ""
