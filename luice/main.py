@@ -1,0 +1,120 @@
+"""Start Luice: `python -m luice` runs the Telegram bot, `python -m luice chat` talks to it in the terminal."""
+from __future__ import annotations
+
+import asyncio
+import logging
+import signal
+import sys
+from dataclasses import dataclass
+from typing import Callable
+
+from .chat import ChatClient
+from .config import Settings
+from .core import Luice
+from .jobs import build_board
+from .research.fetch import SafeFetcher
+from .research.pages import Researcher
+from .store import Store
+
+log = logging.getLogger("luice")
+
+
+@dataclass
+class Parts:
+    luice: Luice
+    chat: ChatClient
+    fetcher: SafeFetcher
+
+    async def close(self) -> None:
+        await self.luice.board.aclose()
+        await self.fetcher.aclose()
+        await self.chat.aclose()
+        self.luice.store.close()
+
+
+def build(settings: Settings) -> Parts:
+    """Wire the pieces together."""
+    chat = ChatClient(settings.providers, timeout=settings.llm_timeout)
+    fetcher = SafeFetcher()
+    luice = Luice(Store(settings.db_path), chat, settings, board=build_board(settings), researcher=Researcher(fetcher))
+    return Parts(luice, chat, fetcher)
+
+
+def setup_logging() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    # These libraries log full request URLs, which contain the bot token and some API keys.
+    for noisy in ("httpx", "httpcore", "telegram", "hpack"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)
+
+
+async def run_telegram(settings: Settings) -> None:
+    from .channels import telegram
+    from .scheduler import Scheduler
+
+    parts = build(settings)
+    application = telegram.build(parts.luice, settings.telegram_token)
+    scheduler = Scheduler(parts.luice, telegram.make_sender(application.bot))
+    stop = asyncio.Event()
+    loop = asyncio.get_running_loop()
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        try:
+            loop.add_signal_handler(sig, stop.set)
+        except NotImplementedError:  # Windows
+            pass
+    try:
+        await application.initialize()
+        await application.start()
+        await application.updater.start_polling(drop_pending_updates=True)
+        scheduler.start()
+        log.info("Luice is running")
+        await stop.wait()
+    finally:
+        log.info("Luice is stopping")
+        await scheduler.stop()
+        if application.updater.running:
+            await application.updater.stop()
+        if application.running:
+            await application.stop()
+        await application.shutdown()
+        await parts.close()
+
+
+async def run_terminal(settings: Settings, read: Callable[[str], str] = input, write: Callable[[str], None] = print) -> None:
+    """Chat with Luice in the terminal, for trying it without a Telegram bot. Send "quit" to leave."""
+    parts = build(settings)
+    try:
+        write("Luice (terminal). Type 'quit' to leave.\n")
+        while True:
+            try:
+                line = await asyncio.to_thread(read, "> ")
+            except EOFError:
+                break
+            if line.strip().lower() in ("quit", "exit", ":q"):
+                break
+            for reply in await parts.luice.handle("terminal", "me", line):
+                write(reply.replace("**", "") + "\n")
+    finally:
+        await parts.close()
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    setup_logging()
+    try:
+        settings = Settings.from_env()
+    except ValueError as e:
+        print(f"Settings problem: {e}", file=sys.stderr)
+        return 2
+    if not settings.providers:
+        print("No language model is set up. Set LLM_1_API_KEY, LLM_1_BASE_URL and LLM_1_MODEL (see .env.example).",
+              file=sys.stderr)
+        return 2
+    if args[:1] == ["chat"]:
+        asyncio.run(run_terminal(settings))
+        return 0
+    if not settings.telegram_token:
+        print("TELEGRAM_BOT_TOKEN is not set. Set it to run the bot, or run `python -m luice chat` to talk in the terminal.",
+              file=sys.stderr)
+        return 2
+    asyncio.run(run_telegram(settings))
+    return 0
