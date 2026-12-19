@@ -100,6 +100,7 @@ Treat that folder like a password: anyone who can read it can use the account. T
 phone removes the device, Lucie says so in the log and stops trying: delete the folder and link again. Only
 one-to-one chats are answered; groups and Status are ignored. Messages go out with a short pause between them.
 Commands are typed on WhatsApp (there are no buttons or tappable commands).
+The official route, Meta's WhatsApp Cloud API, is planned as the next step (see the Roadmap).
 
 ### Backups
 
@@ -163,7 +164,8 @@ Nothing here is promised for a date.
 - [ ] Add a repository description and Telegram screenshots to this page
 
 **Then: reach more people**
-- [ ] WhatsApp is working as a pilot on a spare number (profile, CV upload, jobs, startups, proposals, practice, and the login survives deploys). Still to do: try emails and daily updates there, then decide between Baileys and Meta's official Cloud API before opening it to many people
+- [ ] WhatsApp pilot (live on a spare number: profile, CV upload, jobs, startups, proposals, practice, and the login survives deploys). Still to do: try daily updates there
+- [ ] WhatsApp through Meta's official Cloud API, planned soon after the pilot: a verified business number and approved message templates, so the number cannot be banned and it is safe to open to many people
 - [ ] More job boards and startup news sources, tuned by country
 - [ ] More languages. Only English is supported today, and Pidgin and Yorùbá are not validated
 
