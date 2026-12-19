@@ -72,6 +72,8 @@ h4,h5{font-weight:600;color:var(--ink-2)}
 .qr-card{display:inline-flex;align-items:center;gap:20px;margin-top:26px;padding:18px 22px 18px 20px;background:#fff;border:1px solid var(--line);border-radius:22px;text-align:left;box-shadow:var(--shadow)}
 .qr-card img{width:76px;height:76px;display:block}
 .qr-text{display:flex;flex-direction:column;gap:4px;font-size:16px;color:var(--muted)}
+.qr-row{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.qr-row .qr-card{margin-top:26px}
 .qr-text strong{color:var(--ink-2);font-size:17px;font-weight:600}
 .hero-stage{position:relative;max-width:1200px;height:412px;margin:46px auto 0;overflow:hidden}
 .phone-hero{position:absolute;left:50%;top:0;transform:translateX(-50%);height:640px}
@@ -266,7 +268,7 @@ h4,h5{font-weight:600;color:var(--ink-2)}
   .cta-row{flex-direction:column;gap:10px}
   .btn{height:50px;width:100%}
   .hero-note{display:block;margin-top:34px;color:var(--muted);font-size:16px}
-  .qr-card,.side-card{display:none}
+  .qr-row,.qr-card,.side-card{display:none}
   .hero-stage{height:400px;margin-top:26px}
   .phone-hero{width:280px;height:auto;min-height:400px}
   .phone-hero .phone-screen{min-height:400px;padding-top:46px}
@@ -332,7 +334,7 @@ h4,h5{font-weight:600;color:var(--ink-2)}
   .final h2{font-size:42px;margin:24px 0 22px;white-space:nowrap}
   .final h2 span{display:block}
   .final-sub{font-size:19px;margin-bottom:26px}
-  .final .qr-card{display:none}
+  .final .qr-row,.final .qr-card{display:none}
   .footer{padding:36px 20px}
   .footer-inner{flex-direction:column;align-items:flex-start;gap:14px}
   .footer-brand{flex-direction:column;align-items:flex-start;gap:8px}
