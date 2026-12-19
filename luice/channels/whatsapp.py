@@ -22,6 +22,7 @@ import binascii
 import itertools
 import json
 import logging
+import os
 import re
 from pathlib import Path
 from typing import Any, Callable
@@ -60,8 +61,9 @@ class Bridge:
     """The Node program, kept running. If it stops it is started again, with a growing pause."""
 
     def __init__(self, command: list[str] | None = None, on_event: Callable[[dict], Any] | None = None,
-                 restart_first: float = RESTART_FIRST, restart_max: float = RESTART_MAX):
-        self.command = command or ["node", str(BRIDGE)]
+                 restart_first: float = RESTART_FIRST, restart_max: float = RESTART_MAX,
+                 env: dict[str, str] | None = None):
+        self.command, self.env = command or ["node", str(BRIDGE)], env
         self.on_event, self.restart_first, self.restart_max = on_event, restart_first, restart_max
         self.state = "starting"
         self._proc: asyncio.subprocess.Process | None = None
@@ -104,7 +106,7 @@ class Bridge:
             began = loop.time()
             try:
                 self._proc = await asyncio.create_subprocess_exec(
-                    *self.command, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
+                    *self.command, env=self.env, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
                     stderr=asyncio.subprocess.PIPE, limit=LINE_LIMIT)
                 await asyncio.gather(self._read(self._proc), self._read_log(self._proc))
                 await self._proc.wait()
@@ -247,7 +249,8 @@ def make_sender(bridge: Bridge):
     return sender
 
 
-def build(app: Lucie, command: list[str] | None = None) -> Bridge:
-    bridge = Bridge(command)
+def build(app: Lucie, auth_dir: str, command: list[str] | None = None) -> Bridge:
+    # The bridge inherits Lucie's environment (so WHATSAPP_PAIRING_NUMBER reaches it) plus where to keep the login.
+    bridge = Bridge(command, env={**os.environ, "WHATSAPP_AUTH_DIR": auth_dir})
     bridge.on_event = make_handler(app, bridge)
     return bridge

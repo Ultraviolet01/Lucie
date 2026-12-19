@@ -39,5 +39,10 @@ class EntryPointTest(unittest.TestCase):
     def test_missing_telegram_token(self):
         self.assertEqual(self.run_main(ENV), 2)
 
+    def test_whatsapp_alone_is_enough_to_start(self):
+        with mock.patch.object(app_main, "run_bot", mock.AsyncMock()) as run:
+            self.assertEqual(self.run_main({**ENV, "WHATSAPP_ENABLED": "1"}), 0)
+        run.assert_awaited_once()
+
     def test_incomplete_provider(self):
         self.assertEqual(self.run_main({"LLM_1_API_KEY": "k"}), 2)

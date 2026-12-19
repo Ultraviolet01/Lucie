@@ -62,6 +62,8 @@ class Settings:
     telegram_token: str = field(default="", repr=False)
     daily_stagger_seconds: float = 1.0
     funding_feeds: str = ""
+    whatsapp_enabled: bool = False
+    whatsapp_auth_dir: str = ""
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> "Settings":
@@ -109,4 +111,7 @@ class Settings:
             telegram_token=get("TELEGRAM_BOT_TOKEN"),
             daily_stagger_seconds=float(get("DAILY_STAGGER_SECONDS", "1")),
             funding_feeds=get("FUNDING_FEEDS"),
+            whatsapp_enabled=get("WHATSAPP_ENABLED").lower() in ("1", "true", "yes", "on"),
+            # Next to the database by default, so on Fly it lands on the same volume and survives deploys.
+            whatsapp_auth_dir=get("WHATSAPP_AUTH_DIR") or str(Path(get("LUICE_DB_PATH", "luice.db")).parent / "whatsapp-auth"),
         )

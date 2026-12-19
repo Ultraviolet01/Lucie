@@ -46,6 +46,20 @@ class SecretsTest(unittest.TestCase):
             self.assertNotIn(secret, shown)
 
 
+class WhatsappSettingsTest(unittest.TestCase):
+    BASE = {"LLM_1_API_KEY": "k", "LLM_1_BASE_URL": "https://p", "LLM_1_MODEL": "m"}
+
+    def test_off_by_default_and_login_sits_next_to_the_database(self):
+        s = Settings.from_env({**self.BASE, "LUICE_DB_PATH": "/data/luice.db"})
+        self.assertFalse(s.whatsapp_enabled)
+        self.assertEqual(s.whatsapp_auth_dir, "/data/whatsapp-auth")
+
+    def test_switched_on_and_moved(self):
+        s = Settings.from_env({**self.BASE, "WHATSAPP_ENABLED": "Yes", "WHATSAPP_AUTH_DIR": "/v/wa"})
+        self.assertTrue(s.whatsapp_enabled)
+        self.assertEqual(s.whatsapp_auth_dir, "/v/wa")
+
+
 class LlmOrderTests(unittest.TestCase):
     def _env(self, order):
         env = {"LLM_1_API_KEY": "a", "LLM_1_NAME": "slow", "LLM_1_BASE_URL": "https://a/v1", "LLM_1_MODEL": "m",

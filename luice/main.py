@@ -1,4 +1,4 @@
-"""Start Lucie: `python -m luice` runs the Telegram bot, `python -m luice chat` talks to it in the terminal."""
+"""Start Lucie: `python -m luice` runs the bot on Telegram (and WhatsApp when switched on), `python -m luice chat` talks to it in the terminal."""
 from __future__ import annotations
 
 import asyncio
@@ -60,13 +60,27 @@ async def run_checks(settings: Settings, parts: Parts) -> None:
         log.warning("start-up checks failed: %s", type(e).__name__)
 
 
-async def run_telegram(settings: Settings) -> None:
-    from .channels import telegram
+async def run_bot(settings: Settings) -> None:
+    """Run every channel that is set up: Telegram if there is a token, WhatsApp if it is switched on."""
     from .scheduler import Scheduler
 
     parts = build(settings)
-    application = telegram.build(parts.luice, settings.telegram_token)
-    scheduler = Scheduler(parts.luice, telegram.make_sender(application.bot))
+    application = bridge = None
+    senders = []
+    if settings.telegram_token:
+        from .channels import telegram
+        application = telegram.build(parts.luice, settings.telegram_token)
+        senders.append(telegram.make_sender(application.bot))
+    if settings.whatsapp_enabled:
+        from .channels import whatsapp
+        bridge = whatsapp.build(parts.luice, settings.whatsapp_auth_dir)
+        senders.append(whatsapp.make_sender(bridge))
+
+    async def send(channel: str, chat_id: str, replies: list[str]) -> None:
+        for sender in senders:  # each one ignores channels that are not its own
+            await sender(channel, chat_id, replies)
+
+    scheduler = Scheduler(parts.luice, send)
     stop = asyncio.Event()
     startup = None
     loop = asyncio.get_running_loop()
@@ -76,10 +90,14 @@ async def run_telegram(settings: Settings) -> None:
         except NotImplementedError:  # Windows
             pass
     try:
-        await application.initialize()
-        await telegram.publish_menu(application)
-        await application.start()
-        await application.updater.start_polling(drop_pending_updates=True)
+        if application:
+            from .channels import telegram
+            await application.initialize()
+            await telegram.publish_menu(application)
+            await application.start()
+            await application.updater.start_polling(drop_pending_updates=True)
+        if bridge:
+            bridge.start()
         scheduler.start()
         startup = asyncio.create_task(run_checks(settings, parts))
         log.info("Lucie is running")
@@ -90,11 +108,14 @@ async def run_telegram(settings: Settings) -> None:
             startup.cancel()
             await asyncio.gather(startup, return_exceptions=True)
         await scheduler.stop()
-        if application.updater.running:
-            await application.updater.stop()
-        if application.running:
-            await application.stop()
-        await application.shutdown()
+        if bridge:
+            await bridge.stop()
+        if application:
+            if application.updater.running:
+                await application.updater.stop()
+            if application.running:
+                await application.stop()
+            await application.shutdown()
         await parts.close()
 
 
@@ -131,9 +152,9 @@ def main(argv: list[str] | None = None) -> int:
     if args[:1] == ["chat"]:
         asyncio.run(run_terminal(settings))
         return 0
-    if not settings.telegram_token:
-        print("TELEGRAM_BOT_TOKEN is not set. Set it to run the bot, or run `python -m luice chat` to talk in the terminal.",
-              file=sys.stderr)
+    if not settings.telegram_token and not settings.whatsapp_enabled:
+        print("TELEGRAM_BOT_TOKEN is not set (and WHATSAPP_ENABLED is off). Set one to run the bot, "
+              "or run `python -m luice chat` to talk in the terminal.", file=sys.stderr)
         return 2
-    asyncio.run(run_telegram(settings))
+    asyncio.run(run_bot(settings))
     return 0
