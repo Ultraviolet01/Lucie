@@ -7,6 +7,8 @@
 //   WHATSAPP_PAIRING_NUMBER  the number to link, digits only with country code (2348012345678). Needed once.
 import { createInterface } from 'node:readline';
 import { Buffer } from 'node:buffer';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import makeWASocket, {
   Browsers,
   DisconnectReason,
@@ -23,6 +25,21 @@ const SEND_GAP_MS = 1200; // a pause between messages, so the account does not l
 const BACKOFF_FIRST_MS = 1000;
 const BACKOFF_MAX_MS = 60000;
 const FILE_TYPES = /pdf|word|officedocument|text\/plain/i;
+
+// The pairing code is also kept in a private file, for when the log cannot be read. It lasts about a minute and is
+// removed as soon as the account is linked.
+const CODE_FILE = join(AUTH_DIR, 'pairing-code.txt');
+function keepCode(code) {
+  try {
+    mkdirSync(AUTH_DIR, { recursive: true });
+    writeFileSync(CODE_FILE, `${code}\n`, { mode: 0o600 });
+  } catch {
+    // the log still has it
+  }
+}
+function dropCode() {
+  rmSync(CODE_FILE, { force: true });
+}
 
 const logger = pino({ level: 'warn' }, pino.destination(2));
 const note = (text) => process.stderr.write(`${text}\n`);
@@ -151,6 +168,7 @@ async function connect() {
       pairingAsked = true;
       try {
         const code = await current.requestPairingCode(PAIRING_NUMBER);
+        keepCode(code);
         emit({ type: 'pairing', code });
       } catch (error) {
         pairingAsked = false;
@@ -161,6 +179,7 @@ async function connect() {
       open = true;
       backoff = BACKOFF_FIRST_MS;
       pairingAsked = false;
+      dropCode();
       emit({ type: 'state', state: 'open' });
     }
     if (connection === 'close') {
