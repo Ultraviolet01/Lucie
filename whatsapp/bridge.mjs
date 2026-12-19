@@ -7,7 +7,7 @@
 //   WHATSAPP_PAIRING_NUMBER  the number to link, digits only with country code (2348012345678). Needed once.
 import { createInterface } from 'node:readline';
 import { Buffer } from 'node:buffer';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import makeWASocket, {
   Browsers,
@@ -132,6 +132,13 @@ function retire(old) {
 
 async function connect() {
   retire(sock);
+  // The login files are as good as a password: only this user may open the folder.
+  try {
+    mkdirSync(AUTH_DIR, { recursive: true, mode: 0o700 });
+    chmodSync(AUTH_DIR, 0o700);
+  } catch {
+    // not fatal: the login still works
+  }
   const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
   let version;
   try {
