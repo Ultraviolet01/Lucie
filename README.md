@@ -84,6 +84,23 @@ Add more models as `LLM_2_*`, `LLM_3_*` and other settings from `.env.example` w
 secrets only, never in `fly.toml`. Model names change often:
 if the start-up log shows `AI check ... FAILED`, check the name against the provider's current model list.
 
+### WhatsApp (experimental)
+
+Off by default. Lucie links to one WhatsApp account as a linked device, the way WhatsApp Web does, using the
+unofficial Baileys library in `whatsapp/`. No WhatsApp API key is needed, but WhatsApp can restrict a number that
+runs a bot, so use a spare number, not your own.
+
+1. Set `WHATSAPP_ENABLED=1` and `WHATSAPP_PAIRING_NUMBER` (the number to link, digits only, with country code).
+   On Fly: `fly secrets set WHATSAPP_ENABLED=1 WHATSAPP_PAIRING_NUMBER=234...`, then deploy.
+2. Read the pairing code from the log (`fly logs`, look for "WhatsApp pairing code").
+3. On that phone: WhatsApp > Linked devices > Link a device > Link with phone number instead, and type the code.
+
+The login is kept in `/data/whatsapp-auth`, on the same volume as the database, so deploys and restarts keep it.
+Treat that folder like a password: anyone who can read it can use the account. The QR code is never printed. If the
+phone removes the device, Lucie says so in the log and stops trying: delete the folder and link again. Only
+one-to-one chats are answered; groups and Status are ignored. Messages go out with a short pause between them.
+Commands are typed on WhatsApp (there are no buttons or tappable commands).
+
 ### Backups
 
 Fly takes snapshots of the volume automatically. To list them, and to restore one into a new volume (then point the
@@ -135,7 +152,7 @@ MIT. See [LICENSE](LICENSE).
 
 ## Roadmap
 
-What exists today is Telegram only, in English, with SQLite on one Fly machine. This is what comes next, in order.
+What is live today is Telegram, in English, with SQLite on one Fly machine. This is what comes next, in order.
 Nothing here is promised for a date.
 
 **Next: make what exists more accurate and reliable**
@@ -146,7 +163,7 @@ Nothing here is promised for a date.
 - [ ] Add a repository description and Telegram screenshots to this page
 
 **Then: reach more people**
-- [ ] WhatsApp, as a second channel next to Telegram (the core is already channel-independent)
+- [ ] WhatsApp: the channel is built (see above) but not yet tried with a real number. Link a spare number and test it, then decide between Baileys and Meta's official Cloud API
 - [ ] More job boards and startup news sources, tuned by country
 - [ ] More languages. Only English is supported today, and Pidgin and Yorùbá are not validated
 
