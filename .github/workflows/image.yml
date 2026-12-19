@@ -5,7 +5,7 @@ name: image
 on:
   push:
     branches: [main]
-    paths: [luice/**, Dockerfile, requirements.txt, .github/workflows/image.yml]
+    paths: [luice/**, whatsapp/**, Dockerfile, requirements.txt, .github/workflows/image.yml]
   workflow_dispatch:
 
 permissions:
