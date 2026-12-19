@@ -16,8 +16,11 @@ from .model import Job, dedupe, is_recent, job_key, workplace
 from .sources import Board, Query
 
 PICK_PROMPT = """You help a young job seeker choose opportunities. You get their profile and a numbered
-list of real job listings. Pick the best {n} for this person (fewer if few fit; none is fine). Never pick a
-job from a different field than their background, skills and wanted roles. Use only numbers from the list.
+list of real job listings. Pick the best {n} for this person. Return {n} whenever the list has at least {n}
+reasonable ones: a job in a
+closely related role counts (for example a frontend or design engineer for a UI/UX designer). Return fewer only
+when the list really has fewer reasonable ones, and none is fine. Never pick a job from an unrelated field (for
+example sales, finance or nursing). Use only numbers from the list.
 If a SEARCH is given, jobs matching it come first.
 For each pick write "why": one short, specific sentence (at most 25 words) to the person as "you" and "your",
 mentioning their skills or goals. Don't say a job is remote unless the listing says so. No dashes.
@@ -27,8 +30,8 @@ Reply with JSON only: {{"picks": [{{"n": 1, "why": "..."}}]}}"""
 
 STARTUP_PROMPT = """You help a young job seeker find startups to approach. You get their profile and a numbered
 list of startups that announced pre-seed, seed or bootstrapped funding in the last few days, taken from news
-articles. Pick the best {n} where this person's skills could help the startup grow (fewer if few fit; none is
-fine). Use only numbers from the list.
+articles. Pick the best {n} where this person's skills could help the startup grow (return {n} when at least {n} could
+plausibly use them; fewer only if the list really has fewer; none is fine). Use only numbers from the list.
 For each pick write "why": one short, specific sentence (at most 25 words) to the person as "you" and "your":
 what the startup is building and which of your skills it could use. Never say or hint that they are hiring.
 Use only what the listing says. No dashes.
