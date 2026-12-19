@@ -5,8 +5,8 @@ school or skills training and want their first opportunities: it remembers who y
 and just-funded startups, writes applications and cold emails, reviews your CV, runs practice interviews and sends
 a daily list of new matches, all picked and written for your own skills and goals.
 
-Everything here was written from scratch. It talks to Telegram today; the core does not know anything about
-Telegram, so another chat app is a thin layer on top (see `luice/channels/telegram.py`).
+Everything here was written from scratch. It talks to Telegram, and to WhatsApp as a pilot; the core does not know
+anything about either, so a chat app is a thin layer on top (see `luice/channels/`).
 
 ## What it does
 
@@ -84,9 +84,9 @@ Add more models as `LLM_2_*`, `LLM_3_*` and other settings from `.env.example` w
 secrets only, never in `fly.toml`. Model names change often:
 if the start-up log shows `AI check ... FAILED`, check the name against the provider's current model list.
 
-### WhatsApp (experimental)
+### WhatsApp (pilot)
 
-Off by default. Lucie links to one WhatsApp account as a linked device, the way WhatsApp Web does, using the
+Live on a spare number, and off by default in your own copy. Lucie links to one WhatsApp account as a linked device, the way WhatsApp Web does, using the
 unofficial Baileys library in `whatsapp/`. No WhatsApp API key is needed, but WhatsApp can restrict a number that
 runs a bot, so use a spare number, not your own.
 
