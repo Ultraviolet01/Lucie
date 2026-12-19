@@ -54,6 +54,12 @@ class WhatsappSettingsTest(unittest.TestCase):
         self.assertFalse(s.whatsapp_enabled)
         self.assertEqual(s.whatsapp_auth_dir, "/data/whatsapp-auth")
 
+    def test_pairing_number_is_kept_as_digits_and_hidden(self):
+        s = Settings.from_env({**self.BASE, "WHATSAPP_PAIRING_NUMBER": "+234 807 800 2465"})
+        self.assertEqual(s.whatsapp_pairing_number, "2348078002465")
+        self.assertNotIn("2348078002465", repr(s))
+        self.assertEqual(Settings.from_env(self.BASE).whatsapp_pairing_number, "")
+
     def test_switched_on_and_moved(self):
         s = Settings.from_env({**self.BASE, "WHATSAPP_ENABLED": "Yes", "WHATSAPP_AUTH_DIR": "/v/wa"})
         self.assertTrue(s.whatsapp_enabled)

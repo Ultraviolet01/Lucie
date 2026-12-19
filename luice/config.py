@@ -64,6 +64,7 @@ class Settings:
     funding_feeds: str = ""
     whatsapp_enabled: bool = False
     whatsapp_auth_dir: str = ""
+    whatsapp_pairing_number: str = field(default="", repr=False)   # a phone number: kept out of logs
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> "Settings":
@@ -113,5 +114,6 @@ class Settings:
             funding_feeds=get("FUNDING_FEEDS"),
             whatsapp_enabled=get("WHATSAPP_ENABLED").lower() in ("1", "true", "yes", "on"),
             # Next to the database by default, so on Fly it lands on the same volume and survives deploys.
+            whatsapp_pairing_number=re.sub(r"\D", "", get("WHATSAPP_PAIRING_NUMBER")),
             whatsapp_auth_dir=get("WHATSAPP_AUTH_DIR") or str(Path(get("LUICE_DB_PATH", "luice.db")).parent / "whatsapp-auth"),
         )

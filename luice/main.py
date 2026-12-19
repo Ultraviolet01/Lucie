@@ -73,7 +73,7 @@ async def run_bot(settings: Settings) -> None:
         senders.append(telegram.make_sender(application.bot))
     if settings.whatsapp_enabled:
         from .channels import whatsapp
-        bridge = whatsapp.build(parts.luice, settings.whatsapp_auth_dir)
+        bridge = whatsapp.build(parts.luice, settings.whatsapp_auth_dir, settings.whatsapp_pairing_number)
         senders.append(whatsapp.make_sender(bridge))
 
     async def send(channel: str, chat_id: str, replies: list[str]) -> None:

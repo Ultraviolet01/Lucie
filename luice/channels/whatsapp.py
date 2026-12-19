@@ -249,8 +249,17 @@ def make_sender(bridge: Bridge):
     return sender
 
 
-def build(app: Lucie, auth_dir: str, command: list[str] | None = None) -> Bridge:
-    # The bridge inherits Lucie's environment (so WHATSAPP_PAIRING_NUMBER reaches it) plus where to keep the login.
-    bridge = Bridge(command, env={**os.environ, "WHATSAPP_AUTH_DIR": auth_dir})
+def bridge_env(auth_dir: str, pairing_number: str = "", base: dict[str, str] | None = None) -> dict[str, str]:
+    """The bridge inherits Lucie's environment, plus the settings Lucie read (which may have come from a .env file
+    that is not in the environment): where to keep the login and which number to link."""
+    env = dict(os.environ if base is None else base)
+    env["WHATSAPP_AUTH_DIR"] = auth_dir
+    if pairing_number:
+        env["WHATSAPP_PAIRING_NUMBER"] = pairing_number
+    return env
+
+
+def build(app: Lucie, auth_dir: str, pairing_number: str = "", command: list[str] | None = None) -> Bridge:
+    bridge = Bridge(command, env=bridge_env(auth_dir, pairing_number))
     bridge.on_event = make_handler(app, bridge)
     return bridge

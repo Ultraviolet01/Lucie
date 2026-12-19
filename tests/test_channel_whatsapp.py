@@ -49,6 +49,18 @@ class Format(unittest.TestCase):
         self.assertTrue(all(len(p) <= 4000 for p in out))
 
 
+class BridgeEnv(unittest.TestCase):
+    def test_settings_reach_the_bridge_even_when_not_in_the_environment(self):
+        env = wa.bridge_env("/data/wa", "2348078002465", base={"PATH": "/bin"})
+        self.assertEqual(env, {"PATH": "/bin", "WHATSAPP_AUTH_DIR": "/data/wa", "WHATSAPP_PAIRING_NUMBER": "2348078002465"})
+
+    def test_no_number_means_none_is_set(self):
+        self.assertNotIn("WHATSAPP_PAIRING_NUMBER", wa.bridge_env("/data/wa", "", base={}))
+
+    def test_the_login_folder_setting_wins_over_the_environment(self):
+        self.assertEqual(wa.bridge_env("/new", base={"WHATSAPP_AUTH_DIR": "/old"})["WHATSAPP_AUTH_DIR"], "/new")
+
+
 class Handler(unittest.IsolatedAsyncioTestCase):
     async def test_text_gets_a_reply_through_the_core(self):
         a, _ = ready()
