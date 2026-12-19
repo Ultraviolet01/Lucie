@@ -41,6 +41,17 @@ class PlaceTest(unittest.TestCase):
         self.assertIs(remote_preference("Kano, Nigeria"), None)
         self.assertIs(remote_preference("Nnewi, I'm not far from Onitsha, yes remote"), True)
 
+    def test_remote_and_local_together_is_open_to_remote(self):
+        self.assertIs(remote_preference("Ilorin, Nigeria\n\nI want remote work and also local onsite work"), True)
+        self.assertIs(remote_preference("Lagos, I'm looking for remote or on-site roles"), True)
+        self.assertIs(remote_preference("Remote"), True)
+
+    def test_no_remote_in_other_words_stays_no(self):
+        self.assertIs(remote_preference("Lagos, I don't want remote work"), False)
+        self.assertIs(remote_preference("Kano, on-site only"), False)
+        self.assertIs(remote_preference("Kano, not interested in remote"), False)
+        self.assertIs(remote_preference("Enugu, no remote please"), False)
+
 
 if __name__ == "__main__":
     unittest.main()

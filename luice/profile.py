@@ -97,11 +97,13 @@ def parse_place(answer: str) -> tuple[str, str]:
 
 
 def remote_preference(answer: str) -> bool | None:
-    """True/False when the answer clearly says yes/no to remote work, else None (not stated)."""
+    """True/False when the answer clearly says yes/no to remote work, else None (not stated).
+    Wanting remote work as well as local work ("remote and also on-site") counts as open to remote."""
     low = (answer or "").lower()
-    if re.search(r"\b(?:no remote|not (?:open|keen|interested)[^,.]*remote|on-?site only|prefer on-?site)\b", low):
+    if re.search(r"\b(?:no remote|not (?:open|keen|interested)[^,.]*remote|(?:don'?t|do not|dont) (?:want|like|need)[^,.]*remote"
+                 r"|(?:no|not|never)[^,.]{0,20}\bremote|on-?site only|only on-?site|prefer on-?site)\b", low):
         return False
-    if re.search(r"\b(?:yes|open|fine|happy|love|prefer)\b[^,.]*\bremote\b|\bremote\b[^,.]*\b(?:yes|ok|fine)\b|^remote$", low):
+    if re.search(r"\bremote\b", low):
         return True
     return None
 
