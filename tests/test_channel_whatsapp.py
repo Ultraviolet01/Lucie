@@ -82,7 +82,8 @@ class Handler(unittest.IsolatedAsyncioTestCase):
         big = base64.b64encode(b"x" * (wa.MAX_BYTES + 1)).decode()
         await handle({"type": "file", "chat": PRIVATE, "name": "cv.pdf", "data": big})
         await handle({"type": "file", "chat": PRIVATE, "name": "cv.pdf", "data": "!!not base64!!"})
-        self.assertEqual([t for _, t in bridge.sent], [wa.TOO_BIG, wa.EMPTY_FILE])
+        await handle({"type": "file", "chat": PRIVATE, "name": "cv.pdf", "size": wa.MAX_BYTES + 1})
+        self.assertEqual([t for _, t in bridge.sent], [wa.TOO_BIG, wa.EMPTY_FILE, wa.TOO_BIG])
 
     async def test_sender_only_serves_whatsapp(self):
         bridge = FakeBridge()

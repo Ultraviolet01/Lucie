@@ -2,3 +2,5 @@
 *.db
 __pycache__/
 .venv/
+whatsapp/node_modules/
+whatsapp/auth/

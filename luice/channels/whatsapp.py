@@ -220,6 +220,10 @@ def make_handler(app: Lucie, bridge: Bridge):
             await bridge.typing(chat)
             await send(bridge, chat, await app.handle(CHANNEL, chat, text))
         elif kind == "file":
+            size = event.get("size")
+            if isinstance(size, int) and size > MAX_BYTES:  # decided before anything is sent over
+                await send(bridge, chat, [TOO_BIG])
+                return
             try:
                 data = base64.b64decode(str(event.get("data", "")), validate=True)
             except (binascii.Error, ValueError):
