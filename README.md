@@ -152,7 +152,7 @@ MIT. See [LICENSE](LICENSE).
 
 ## Roadmap
 
-What is live today is Telegram, in English, with SQLite on one Fly machine. This is what comes next, in order.
+What is live today is Telegram, plus a WhatsApp pilot, in English, with SQLite on one Fly machine. This is what comes next, in order.
 Nothing here is promised for a date.
 
 **Next: make what exists more accurate and reliable**
@@ -163,7 +163,7 @@ Nothing here is promised for a date.
 - [ ] Add a repository description and Telegram screenshots to this page
 
 **Then: reach more people**
-- [ ] WhatsApp: the channel is built (see above) but not yet tried with a real number. Link a spare number and test it, then decide between Baileys and Meta's official Cloud API
+- [ ] WhatsApp is working as a pilot on a spare number (profile, CV upload, jobs, startups, proposals, practice, and the login survives deploys). Still to do: try emails and daily updates there, then decide between Baileys and Meta's official Cloud API before opening it to many people
 - [ ] More job boards and startup news sources, tuned by country
 - [ ] More languages. Only English is supported today, and Pidgin and Yorùbá are not validated
 
