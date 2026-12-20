@@ -150,8 +150,7 @@ configure. Secrets are never logged and never shown in settings output.
 ## Hackathon
 
 Lucie is an entry in the [Zura Hackathon](https://www.zura.com.ng/hackathon/beta-edition) (beta edition), in the
-**AI agent** track. It is an agent in the sense that matters there: it remembers each person, chooses what to do from
-a short list of safe actions (search, write, review, practise), and does the work in their own chat app.
+**AI agent** track.
 
 ## License
 
